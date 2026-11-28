@@ -277,7 +277,7 @@ figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
 
 const PHASES=[
   {name:"Fondations",goal:"Bilan, technique, tendons et os. On apprend les gestes, on installe l’habitude, on ne se blesse pas.",
-   focus:["Tests de départ semaine 1","Force en maintien : 2 séances courtes au lieu de 4 longues","Reprise de course 100 % facile : tes tendons repartent de zéro","Marche lestée 10–12,5 kg avec du dénivelé","Natation : technique de crawl, 1×/semaine","Préhab 3×/semaine dès le premier jour","Orientation : lire une carte, le relief"]},
+   focus:["Tests de départ semaine 1","Force en maintien : 2 séances courtes au lieu de 4 longues","Reprise de course 100 % facile : tes tendons repartent de zéro","Marche lestée 10–12,5 kg avec du dénivelé","Natation : technique de crawl, 1×/semaine dès que tu as une piscine (en attendant, préparation à sec)","Préhab 3×/semaine dès le premier jour","Orientation : lire une carte, le relief"]},
   {name:"Base",goal:"Grossir le moteur aérobie et la structure. Le volume monte doucement, la force passe au lest.",
    focus:["Course : +10 %/semaine max, 1 séance de côtes ou fartlek","Force lestée 10 kg, volume réduit","Marche lestée : la distance d’abord, 400–700 m de D+","Natation : 1 500 m par séance","Déficit calorique modéré : la perte de gras se fait ici","Orientation : boussole, double pas, coordonnées"]},
   {name:"Construction",goal:"Force maximale relative et seuil. C’est la phase où tu deviens dense et rapide.",
@@ -436,7 +436,7 @@ const QUESTIONS=[
   {id:"nav",q:"Ton expérience en orientation ?",why:"Déjà fait de la course d’orientation, de la rando hors sentier, utilisé une boussole à visée ? Pour savoir où commencer le parcours."},
   {id:"food",q:"Ton alimentation au quotidien ?",why:"Qui cuisine, cantine ou maison, budget, aliments que tu n’aimes pas, végétarien ou non. Pour un plan « normal » que tu tiens 10 mois."},
   {id:"gym",q:"Accès possible à une salle, même une fois par semaine ?",why:"Une barre et un squat lourds toutes les 1–2 semaines aideraient les jambes. Ce n’est pas obligatoire : le programme marche sans. Coche « Accès salle » dans le profil le jour où tu l’as."},
-  {id:"pool",q:"Piscine : laquelle, et quels créneaux ?",why:"Les sélections les plus dures ont presque toutes une épreuve de natation. Il faut une séance par semaine dès maintenant (Passy, Sallanches, Chamonix ont des bassins)."},
+  {id:"pool",q:"Piscine : laquelle, et quels créneaux ?",why:"Les sélections les plus dures ont presque toutes une épreuve de natation. Le jour où tu as accès à un bassin, passe « Natation » sur Oui dans le profil : le mercredi devient une séance de piscine."},
   {id:"gardes",q:"Tes gardes : quel rythme (combien par semaine, jours fixes ou tournants) ?",why:"Pour placer les séances clés hors des lendemains de garde. Marque-les dans Aujourd’hui ou Programme avec le bouton G."}
 ];
 
@@ -486,14 +486,14 @@ const TODAY=new Date();
 
 function defaults(){
   return {
-    v:2,
-    profile:{start:iso(mondayOf(TODAY)),weeks:44,selDate:"",age:20,fcmax:207,height:180,weight:84,bf:18.5,goalW:78,runKm:10,runPeak:55,ruckKg:25,ruckKm:40,restHR:"",pace100:"",days:6,swim:true,gym:false,decl:3,maxPull:13,maxDips:20,maxPush:35},
+    v:3,
+    profile:{start:iso(mondayOf(TODAY)),weeks:44,selDate:"",age:20,fcmax:207,height:180,weight:84,bf:18.5,goalW:78,runKm:10,runPeak:55,ruckKg:25,ruckKm:40,restHR:"",pace100:"",days:6,swim:false,gym:false,decl:3,maxPull:13,maxDips:20,maxPush:35},
     logs:{},checkins:{},weights:[{d:iso(TODAY),kg:84,waist:""}],tests:[],nav:{},answers:{
       sel:"Pas de sélection précise : viser les plus dures pour être prêt à tout. Date choisie quand je serai prêt.",
       age:"20 ans",run:"Voir Strava (connecté)",max:"12–15 tractions, ~20 dips, 30–40 pompes, sans entraînement spécifique",
       inj:"Pas de blessure notable",time:"6 jours/semaine max, gardes de 24 h et grosses contraintes horaires",
       terrain:"Haute-Savoie, près de Megève",gear:"Rangers, sac de 40 L",life:"Sommeil 6 h 30 à 8 h 30, zéro tabac, zéro alcool",
-      watch:"Garmin Forerunner 955",nav:"Pas d’expérience particulière",gym:"Pas pour l’instant, dans 2–3 mois"},
+      watch:"Garmin Forerunner 955",nav:"Pas d’expérience particulière",gym:"Pas pour l’instant, dans 2–3 mois",pool:"Pas d’accès à une piscine pour l’instant, plus tard"},
     gardes:{},drills:{},quiz:{}
   };
 }
@@ -510,6 +510,7 @@ function load(){
         Object.keys(olds).forEach(k=>{if(p[k]===olds[k]||p[k]==null)p[k]=news[k]});
         out.v=2;
       }
+      if(out.v<3){out.profile.swim=false;if(!out.answers.pool)out.answers.pool=base.answers.pool;out.v=3;}
       ["gardes","drills","quiz"].forEach(k=>{if(!out[k])out[k]={}});
       return out;
     }
@@ -630,7 +631,7 @@ function swimSession(w){
 function sessionFor(plan,wIdx,day){
   const w=plan.weeks[wIdx], p=S.profile;
   const km=w.runKm, last=wIdx===plan.N-1;
-  const five=+p.days===5, swim=p.swim!==false&&p.swim!=="false";
+  const five=+p.days===5, swim=p.swim===true;
   const runs=five?2:3;
   const qKm=Math.round(km*(runs===2?0.4:0.3)), eKm=runs===2?0:Math.round(km*0.25), lKm=Math.max(0,km-qKm-eKm);
   const pace=6.3, cap=z2cap();
@@ -657,8 +658,9 @@ function sessionFor(plan,wIdx,day){
         sw.blocks.push(c,nav);sw.min+=30;sw.title+=" + "+(c.h.startsWith("Circuit")?"circuit":"préhab");
         return sw;
       }
-      if(five) return {kind:"force",title:"Préhab + orientation",min:35,blocks:[c,nav],warm:null};
-      return {kind:"run",title:"Footing Z2 + "+(c.h.startsWith("Circuit")?"circuit":"préhab"),km:Math.round(km*0.25),min:Math.round(km*0.25*pace)+30,blocks:[{h:"Course",items:[{n:"Footing Z2 continu"+capTxt},{n:Math.round(km*0.25)+" km environ"}]},c,nav],warm:"run"};
+      const dry={h:"Natation à sec · 10 min, en attendant la piscine",items:[{n:"Tirages élastique buste penché, geste de crawl alterné",rx:"3×20/bras"},{n:"Rotations d’épaules avec élastique ou bâton, bras tendus",rx:"2×10"},{n:"Apnée statique à sec, allongé sur le dos : 4 apnées confortables, 2 min de récup",rx:"jamais dans l’eau seul"}]};
+      if(five) return {kind:"force",title:"Préhab + orientation",min:45,blocks:[c,dry,nav],warm:null};
+      return {kind:"run",title:"Footing Z2 + "+(c.h.startsWith("Circuit")?"circuit":"préhab"),km:Math.round(km*0.25),min:Math.round(km*0.25*pace)+30,blocks:[{h:"Course",items:[{n:"Footing Z2 continu"+capTxt},{n:Math.round(km*0.25)+" km environ"}]},c,dry,nav],warm:"run"};
     }
     case 3: {
       if(w.test) return {kind:"test",title:"Tests force",min:50,blocks:[{h:"Ordre, 5 min de repos entre chaque",items:[{n:"Tractions strictes max (pronation, bras tendus, menton au-dessus)"},{n:"Dips max"},{n:"Pompes max en 2 min"},{n:"Gainage planche max"},{n:"Poids à jeun + tour de taille au nombril"}]}],warm:"force"};
@@ -899,7 +901,7 @@ function viewProgramme(){
     <div><p class="eyebrow">${plan.N} semaines · du ${fmtDate(iso(start))} au ${fmtDate(iso(addDays(start,plan.N*7-1)))}</p><h2>Le plan, phase par phase</h2></div>
     <p class="lead">Quatre semaines de travail, une semaine allégée (3+1). Des tests au départ et à la fin de chaque grande phase pour vérifier que ça marche. Le volume de course ne monte jamais de plus de 10 % d’une semaine à l’autre, et la marche lestée monte la distance <em>ou</em> la charge, jamais les deux.</p>
     <div class="cols even">
-      <div class="card"><h3>La semaine type</h3>${itemsHTML([{n:"Lundi : Force A + finisher pompes"},{n:"Mardi : course de qualité"},{n:S.profile.swim!==false?"Mercredi : natation + préhab ou circuit + orientation sur carte":"Mercredi : footing Z2 + préhab ou circuit + orientation sur carte"},{n:"Jeudi : Force B"+(S.profile.swim!==false&&+S.profile.days!==5?" + footing Z2 court":"")},{n:"Vendredi : repos complet"},{n:"Samedi : marche lestée en montagne + orientation terrain"},{n:"Dimanche : sortie longue trail en Z2"}])}</div>
+      <div class="card"><h3>La semaine type</h3>${itemsHTML([{n:"Lundi : Force A + finisher pompes"},{n:"Mardi : course de qualité"},{n:S.profile.swim===true?"Mercredi : natation + préhab ou circuit + orientation sur carte":"Mercredi : footing Z2 + préhab ou circuit + orientation sur carte"},{n:"Jeudi : Force B"+(S.profile.swim===true&&+S.profile.days!==5?" + footing Z2 court":"")},{n:"Vendredi : repos complet"},{n:"Samedi : marche lestée en montagne + orientation terrain"},{n:"Dimanche : sortie longue trail en Z2"}])}</div>
       <div class="card"><h3>Semaine avec gardes : l’ordre de priorité</h3><p class="muted" style="font-size:.88rem;margin-bottom:8px">Le jour de garde et le lendemain ne reçoivent rien de dur. Les séances se recasent dans cet ordre sur les jours libres. Ce qui ne rentre pas saute, et on ne rattrape pas.</p>${itemsHTML([{n:"1. Marche lestée"},{n:"2. Course de qualité"},{n:"3. Force A"},{n:"4. Sortie longue"},{n:"5. Force B"},{n:"6. Natation / footing du mercredi"}])}</div>
     </div>
     <div class="phasebar" role="img" aria-label="Frise des phases">${bar}</div>
@@ -1449,7 +1451,7 @@ function viewProfil(){
           <hr class="rule">
           <div class="grid-f">${f("start","Début du programme","date")}${f("selDate","Date de sélection","date")}${f("weeks","Durée si pas de date (sem.)")}
             <label class="f"><span>Jours / semaine</span><select id="p-days"><option value="6" ${+p.days!==5?"selected":""}>6 jours</option><option value="5" ${+p.days===5?"selected":""}>5 jours</option></select></label>
-            <label class="f"><span>Natation</span><select id="p-swim"><option value="1" ${p.swim!==false?"selected":""}>Oui, 1×/semaine</option><option value="0" ${p.swim===false?"selected":""}>Non</option></select></label>
+            <label class="f"><span>Natation</span><select id="p-swim"><option value="1" ${p.swim?"selected":""}>Oui, 1×/semaine</option><option value="0" ${!p.swim?"selected":""}>Pas de piscine</option></select></label>
             <label class="f"><span>Accès salle</span><select id="p-gym"><option value="0" ${!p.gym?"selected":""}>Pas encore</option><option value="1" ${p.gym?"selected":""}>Oui</option></select></label></div>
           <hr class="rule">
           <div class="grid-f">${f("runKm","Course actuelle (km/sem.)")}${f("runPeak","Pic de course visé (km/sem.)")}${f("ruckKg","Charge de sélection (kg)")}${f("ruckKm","Plus longue marche (km)")}${f("pace100","Doubles pas / 100 m")}</div>
