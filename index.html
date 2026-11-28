@@ -212,8 +212,33 @@ figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
 .qa .q{font-weight:600}
 .qa .why{font-size:.84rem;color:var(--muted)}
 .foot{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+.k-garde{background:var(--warn)} .k-swim{background:#3D7A96}
+.day{grid-template-columns:3.4em minmax(0,1fr) auto auto}
+.gbtn{font:500 .68rem var(--f-mono);letter-spacing:.06em;padding:3px 7px;border-radius:4px;border:1px dashed var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.gbtn[aria-pressed="true"]{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.moved{font-family:var(--f-mono);font-size:.7rem;color:var(--warn)}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:100%;align-self:start;justify-self:start}
+.seg button{flex:1 1 auto;font:600 .9rem var(--f-head);font-stretch:75%;letter-spacing:.03em;text-transform:uppercase;padding:9px 14px;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.quiz{display:grid;gap:14px}
+.quiz .stage{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:700px){.quiz .stage{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start}}
+.quiz svg{width:100%;max-width:300px;height:auto;display:block;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.opts button{font:500 .95rem var(--f-body);padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.opts button.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.fb{padding:10px 12px;border-radius:5px;font-size:.92rem}
+.fb.ok{background:var(--good-soft)} .fb.ko{background:var(--bad-soft)}
+.drill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.drill:first-of-type{border-top:0}
+.drill p{font-size:.9rem}
+.drill .cnt{display:flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.85rem}
+.std td.gap{color:var(--warn)}
+.std td.ok{color:var(--good)}
 @media (prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
-@media (max-width:520px){h2{font-size:1.4rem}.session-head h3{font-size:1.3rem}.ci-row{grid-template-columns:7em minmax(0,1fr) 1.8em}.card{padding:15px}.day.today{margin-inline:-15px;padding-inline:15px}}
+@media (max-width:520px){.seg button{padding:8px 9px;font-size:.82rem}h2{font-size:1.4rem}.session-head h3{font-size:1.3rem}.ci-row{grid-template-columns:7em minmax(0,1fr) 1.8em}.card{padding:15px}.day.today{margin-inline:-15px;padding-inline:15px}}
 </style>
 </head>
 <body>
@@ -252,13 +277,13 @@ figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
 
 const PHASES=[
   {name:"Fondations",goal:"Bilan, technique, tendons et os. On apprend les gestes, on installe l’habitude, on ne se blesse pas.",
-   focus:["Tests de départ semaine 1","Force au poids du corps, tempo lent","Course 100 % facile + lignes droites","Marche lestée 10 kg, courtes distances","Préhab 3×/semaine dès le premier jour","Orientation : lire une carte, le relief"]},
+   focus:["Tests de départ semaine 1","Force en maintien : 2 séances courtes au lieu de 4 longues","Reprise de course 100 % facile : tes tendons repartent de zéro","Marche lestée 10–12,5 kg avec du dénivelé","Natation : technique de crawl, 1×/semaine","Préhab 3×/semaine dès le premier jour","Orientation : lire une carte, le relief"]},
   {name:"Base",goal:"Grossir le moteur aérobie et la structure. Le volume monte doucement, la force passe au lest.",
-   focus:["Course : +10 %/semaine max, 1 séance de côtes ou fartlek","Force 4×6–10 avec gilet","Marche lestée : la distance d’abord","Déficit calorique modéré : la perte de gras se fait ici","Orientation : boussole, double pas, coordonnées"]},
+   focus:["Course : +10 %/semaine max, 1 séance de côtes ou fartlek","Force lestée 10 kg, volume réduit","Marche lestée : la distance d’abord, 400–700 m de D+","Natation : 1 500 m par séance","Déficit calorique modéré : la perte de gras se fait ici","Orientation : boussole, double pas, coordonnées"]},
   {name:"Construction",goal:"Force maximale relative et seuil. C’est la phase où tu deviens dense et rapide.",
-   focus:["Seuil et VMA, sortie longue jusqu’à 2 h","Force 5×3–6 lourd (2 gilets), circuit force-endurance","Marche lestée : la charge monte à 15–20 kg","Techniques de navigation hors sentier"]},
+   focus:["Seuil et VMA, sortie longue trail jusqu’à 2 h","Force 5×3–5 lourd (2 gilets), circuit force-endurance","Marche lestée : la charge monte à 17,5–20 kg, 600–1 000 m de D+","Natation : 400 m chrono, fractionné","Techniques de navigation hors sentier, courses d’orientation"]},
   {name:"Spécifique",goal:"Ressembler à la sélection : longues marches, enchaînements, fatigue + décision, nuit.",
-   focus:["Marches longues 20–30 km, enchaînement samedi–dimanche","Force en maintien, portés lourds","Plus de déficit : on mange pour performer","Navigation de nuit, sous charge, sans GPS"]},
+   focus:["Marches longues 25–40 km à 20–25 kg, jusqu’à 1 500 m de D+","Enchaînement samedi–dimanche","Force en maintien, portés lourds","Plus de déficit : on mange pour performer","Natation en tenue, apnée encadrée","Navigation de nuit, sous charge, sans GPS"]},
   {name:"Affûtage",goal:"On garde l’intensité, on coupe le volume. Tu arrives frais, affûté, sans douleur.",
    focus:["Volume −40 à −65 %","Séances courtes et vives","Sommeil, glucides, pieds impeccables","Rien de nouveau : matériel et chaussures déjà rodés"]}
 ];
@@ -268,15 +293,15 @@ const EX={
   traction:{name:"Tractions pronation strictes",cat:"Haut",why:"Le roi du tirage. Dos, biceps, prise : tout ce qui sert à grimper, porter, se hisser. Base de presque toutes les sélections.",
     cues:["Bras tendus en bas, épaules engagées (pas pendu mou)","Menton au-dessus de la barre, sans élan ni battement","Descente contrôlée 2–3 s"],
     ladder:["Élastique 45 kg","Élastique 30 kg","Négatives 5 s","Strictes","Gilet 10 kg","Gilet 20 kg"],
-    rx:["3×max−2 (ou négatives 5×3)","4×5–8, gilet 10 kg dès 10 strictes","5×3–5, gilet 20 kg","3×3–5 lesté + 1×max PDC","2×3 gilet 10 kg"]},
+    rx:["4×6–8 strictes + 1×max","5×5 gilet 10 kg","5×3–5 gilet 20 kg","3×3–5 gilet 20 kg + 1×max PDC","2×3 gilet 10 kg"]},
   dips:{name:"Dips",cat:"Haut",why:"Poussée lourde au poids du corps : pecs, triceps, épaules. Se lest facilement avec les gilets.",
     cues:["Épaules basses, loin des oreilles","Descendre jusqu’à bras ~90°, pas plus si l’épaule tire","Buste légèrement penché, coudes vers l’arrière"],
     ladder:["Élastique 30 kg","Strictes","Gilet 10 kg","Gilet 20 kg","Tempo 4 s"],
-    rx:["3×8–12 tempo 3 s","4×6–10 gilet 10 kg","5×4–6 gilet 20 kg","3×5 lesté","2×5 gilet 10 kg"]},
+    rx:["4×10–12 tempo 3 s","4×8 gilet 10 kg","5×5 gilet 20 kg","3×5 gilet 20 kg + 1×max PDC","2×5 gilet 10 kg"]},
   pompes:{name:"Pompes lestées / déclinées",cat:"Haut",why:"Endurance de poussée et gainage. Épreuve fréquente en sélection.",
     cues:["Corps gainé de la tête aux talons","Coudes à ~45° du buste","Poitrine au sol ou à 1 poing"],
     ladder:["Mains sur banc 60°","Au sol","Pieds sur banc","Gilet 10 kg","Gilet 20 kg"],
-    rx:["3×10–15","3×12–20 pieds surélevés","4×8–12 gilet 20 kg","3×max PDC (spécifique test)","2×12"]},
+    rx:["3×max−5, repos 60 s","4×max−5 pieds surélevés","4×12 gilet 10 kg + 1×max PDC","3×max PDC (spécifique test)","2×15"]},
   dcinc:{name:"Développé incliné haltères 30°",cat:"Haut",why:"Volume de poussée sans stress sur l’épaule. Les 12,5 kg se rentabilisent au tempo.",
     cues:["Omoplates serrées sur le banc","Descente 3 s, pause 1 s","Coudes sous les poignets"],
     ladder:["Banc 30°","Tempo 3-1-1","Pause 2 s en bas","1,5 rep"],
@@ -349,14 +374,22 @@ const EX={
     cues:["Raccourcir le pied sans plier les orteils","Équilibre sur 1 pied, yeux fermés","Pieds nus"],
     ladder:["Yeux ouverts","Yeux fermés","Sur coussin","Avec gilet"],
     rx:["2×30 s/pied","3×30 s yeux fermés","3×45 s","2×30 s","2×30 s"]},
+  squat:{name:"Squat arrière (salle)",cat:"Jambes",why:"Quand tu as accès à une salle : le meilleur outil de force des jambes. Il remplace la fente bulgare lourde, qui passe en accessoire.",
+    cues:["Barre sur les trapèzes, pieds largeur d’épaules","Descendre hanches sous les genoux si la mobilité le permet","Gainage avant de descendre, remonter en poussant le sol"],
+    ladder:["Barre à vide","5×5 technique","Charge +2,5 kg/séance","Cycle 5×3"],
+    rx:["3×8 à 60 %","4×6 à 70–75 %","5×3–5 à 80–85 %","3×3 à 80 %","2×3 à 70 %"]},
+  sdt:{name:"Soulevé de terre trap bar (salle)",cat:"Jambes",why:"Chaîne postérieure lourde, très proche du geste de ramasser et porter un sac. Trap bar de préférence : moins de stress sur le dos.",
+    cues:["Hanches entre genoux et épaules","Dos neutre, bras tendus","Pousser le sol, finir debout sans hyperextension"],
+    ladder:["Trap bar légère","5×5","Charge +5 kg/séance","Cycle 5×3"],
+    rx:["3×6 à 60 %","4×5 à 70–75 %","5×3 à 80–85 %","3×3 à 80 %","2×3 à 70 %"]},
   scap:{name:"Tractions scapulaires",cat:"Prévention",why:"Activer les omoplates avant de tirer. Fait partie de l’échauffement.",
     cues:["Bras tendus, ne bouger que les omoplates","Descendre puis serrer vers le bas"],
     ladder:["5 reps","8 reps","Pause 2 s"],rx:["2×8","2×8","2×8","2×8","1×8"]}
 };
 const CAT_ORDER=["Haut","Jambes","Gainage","Prévention"];
 
-const FORCE_A=["traction","bulgare","rowing","nordic","roue"];
-const FORCE_B=["dips","pompes","rdl1","stepup","copenhague","releves"];
+const forceA=()=>S.profile.gym?["traction","squat","bulgare","nordic","roue"]:["traction","bulgare","rowing","nordic","roue"];
+const forceB=()=>S.profile.gym?["dips","pompes","sdt","stepup","copenhague","releves"]:["dips","pompes","rdl1","stepup","copenhague","releves"];
 const PREHAB=["tibia","mollet","copenhague","pied","facepull","mcgill"];
 
 const STR=[
@@ -375,7 +408,7 @@ const WARM={
 
 const NAV=[
   {ph:0,t:"La carte IGN",k:["TOP 25 = 1:25 000 : 1 cm sur la carte = 250 m sur le terrain, 4 cm = 1 km","Le quadrillage kilométrique (bleu) : chaque carreau = 1 km × 1 km","La légende : végétation (vert), eau (bleu), relief (orange-brun), routes et chemins","Le nord du quadrillage, le nord géographique et le nord magnétique sont trois nords différents"],d:"Achète la TOP 25 de ta zone. Repère ta maison, puis 10 éléments autour (bois, pylône, chapelle, source) et va en vérifier 3 à pied."},
-  {ph:0,t:"Courbes de niveau et formes du relief",k:["Équidistance des courbes : 5 m sur la plupart des TOP 25 (lis la marge) ; courbe maîtresse plus épaisse toutes les 5","Courbes serrées = pente raide, espacées = pente douce","Talweg (vallon) : le V des courbes pointe vers l’amont, vers le haut","Croupe / éperon : le V pointe vers l’aval, vers le bas","Col : entre deux sommets ; cuvette : cercles fermés avec tirets vers l’intérieur"],d:"Sur la carte, trouve 3 talwegs, 3 croupes, 1 col et 1 sommet près de chez toi. Va voir le col en vrai."},
+  {ph:0,t:"Courbes de niveau et formes du relief",k:["Équidistance des courbes : 5 m en plaine, 10 m en montagne comme chez toi (lis la marge) ; une courbe maîtresse plus épaisse toutes les 5","Courbes serrées = pente raide, espacées = pente douce","Talweg (vallon) : le V des courbes pointe vers l’amont, vers le haut","Croupe / éperon : le V pointe vers l’aval, vers le bas","Col : entre deux sommets ; cuvette : cercles fermés avec tirets vers l’intérieur"],d:"Sur la carte, trouve 3 talwegs, 3 croupes, 1 col et 1 sommet près de chez toi. Va voir le col en vrai."},
   {ph:0,t:"Orienter la carte, pouce sur la carte",k:["Orienter = faire tourner la carte pour que le nord de la carte pointe au nord du terrain","Avec la boussole, ou avec deux éléments que tu vois sur le terrain","Garde le pouce sur ta position et avance-le à chaque élément passé"],d:"Fais une marche de 5 km en gardant la carte toujours orientée et le pouce sur ta position. Aucun téléphone."},
   {ph:1,t:"La boussole : azimut et marche à l’azimut",k:["Prendre un azimut sur la carte : bord de la plaquette de A vers B, aligner les lignes de la capsule sur le quadrillage nord","Corriger la déclinaison (calculateur ci-dessous)","Marcher à l’azimut : viser un point relais (arbre, rocher), y aller, recommencer","Azimut inverse = azimut ± 180° (ou ± 3200 millièmes) pour revenir"],d:"Dans un parc : 5 balises fictives, 5 azimuts, distances 100–300 m. Écart à l’arrivée < 10 % de la distance."},
   {ph:1,t:"Mesurer la distance : le double pas",k:["Étalonne-toi : compte tes doubles pas (chaque fois que le pied gauche touche) sur 100 m mesurés","En général 60–68 doubles pas / 100 m sur plat, sans sac","Plus en montée, en sous-bois, chargé et de nuit : étalonne chaque cas","Perles de comptage (ranger beads) : 1 perle = 100 m"],d:"Étalonne-toi sur piste ou route mesurée : sans sac, avec 10 kg, avec 20 kg, en montée. Note les valeurs dans Profil."},
@@ -402,7 +435,36 @@ const QUESTIONS=[
   {id:"watch",q:"As-tu une montre cardio-GPS ?",why:"Pour les zones de fréquence cardiaque et la FC de repos du matin. Sans montre, on travaille à la sensation (RPE) et au test de la parole."},
   {id:"nav",q:"Ton expérience en orientation ?",why:"Déjà fait de la course d’orientation, de la rando hors sentier, utilisé une boussole à visée ? Pour savoir où commencer le parcours."},
   {id:"food",q:"Ton alimentation au quotidien ?",why:"Qui cuisine, cantine ou maison, budget, aliments que tu n’aimes pas, végétarien ou non. Pour un plan « normal » que tu tiens 10 mois."},
-  {id:"gym",q:"Accès possible à une salle, même une fois par semaine ?",why:"Une barre et un squat lourds toutes les 1–2 semaines aideraient les jambes. Ce n’est pas obligatoire : le programme marche sans."}
+  {id:"gym",q:"Accès possible à une salle, même une fois par semaine ?",why:"Une barre et un squat lourds toutes les 1–2 semaines aideraient les jambes. Ce n’est pas obligatoire : le programme marche sans. Coche « Accès salle » dans le profil le jour où tu l’as."},
+  {id:"pool",q:"Piscine : laquelle, et quels créneaux ?",why:"Les sélections les plus dures ont presque toutes une épreuve de natation. Il faut une séance par semaine dès maintenant (Passy, Sallanches, Chamonix ont des bassins)."},
+  {id:"gardes",q:"Tes gardes : quel rythme (combien par semaine, jours fixes ou tournants) ?",why:"Pour placer les séances clés hors des lendemains de garde. Marque-les dans Aujourd’hui ou Programme avec le bouton G."}
+];
+
+/* Point de départ : relevé Strava du 28/11/2026 + réponses */
+const BASELINE={
+  date:"28 nov. 2026",
+  lines:[
+    ["Course","10 sorties en 6 mois, aucune depuis le 11 oct. Dernière : trail urbain 16,4 km, 473 m D+, 6:40/km"],
+    ["Records","5 km 23:51 (janv. 2025) · 10 km 52:50 (oct. 2025) · semi trail 2:08:10 (mai 2024)"],
+    ["Estimation Strava","5 km ≈ 25:27 aujourd’hui (prédiction de performance)"],
+    ["Force","3–4 séances/semaine de 50 min à 2 h 30 depuis mai. Tractions, dips, pompes lestés +20 kg (23 sept.)"],
+    ["Marche","Rando Passy 15,9 km, 1 493 m D+ en 4 h 10 · ruck 5,45 km +20 kg, 355 m D+ en 1 h 21"],
+    ["Natation","1 077 m à 2:59/100 m (juin 2026, nage tranquille)"],
+    ["FC","Zones Strava calées sur une FC max ≈ 207"]
+  ]
+};
+/* Standards visés : sélections les plus exigeantes (repères de préparation, pas des barèmes officiels) */
+const STANDARDS=[
+  {k:"run5",l:"5 km",cur:"≈ 25:00",target:"< 20:00",tf:"run5"},
+  {k:"cooper",l:"Cooper 12 min",cur:"≈ 2 500 m",target:"> 3 200 m",tf:"cooper"},
+  {k:"pull",l:"Tractions strictes",cur:"12–15",target:"20+ (et 5 à +20 kg)",tf:"pull"},
+  {k:"dips",l:"Dips",cur:"≈ 20",target:"30+",tf:"dips"},
+  {k:"push",l:"Pompes 2 min",cur:"30–40",target:"80+",tf:"push"},
+  {k:"plank",l:"Gainage planche",cur:"?",target:"4 min",tf:"plank"},
+  {k:"ruck",l:"8 km lesté 20 kg",cur:"≈ 1 h 20 (en côte)",target:"< 1 h 05 sur plat",tf:"ruck"},
+  {k:"long",l:"Marche longue",cur:"16 km sans charge",target:"40 km à 25 kg, 1 500 m D+",tf:null},
+  {k:"swim",l:"400 m nage libre",cur:"≈ 12:00",target:"< 8:00",tf:null},
+  {k:"apnee",l:"Apnée dynamique",cur:"?",target:"25 m (toujours encadré)",tf:null}
 ];
 
 /* =========================================================
@@ -424,15 +486,33 @@ const TODAY=new Date();
 
 function defaults(){
   return {
-    profile:{start:iso(mondayOf(TODAY)),weeks:44,selDate:"",age:"",height:180,weight:84,bf:18.5,goalW:78,runKm:15,runPeak:50,ruckKg:20,ruckKm:30,restHR:"",pace100:"",days:6},
-    logs:{},checkins:{},weights:[{d:iso(TODAY),kg:84,waist:""}],tests:[],nav:{},answers:{}
+    v:2,
+    profile:{start:iso(mondayOf(TODAY)),weeks:44,selDate:"",age:20,fcmax:207,height:180,weight:84,bf:18.5,goalW:78,runKm:10,runPeak:55,ruckKg:25,ruckKm:40,restHR:"",pace100:"",days:6,swim:true,gym:false,decl:3,maxPull:13,maxDips:20,maxPush:35},
+    logs:{},checkins:{},weights:[{d:iso(TODAY),kg:84,waist:""}],tests:[],nav:{},answers:{
+      sel:"Pas de sélection précise : viser les plus dures pour être prêt à tout. Date choisie quand je serai prêt.",
+      age:"20 ans",run:"Voir Strava (connecté)",max:"12–15 tractions, ~20 dips, 30–40 pompes, sans entraînement spécifique",
+      inj:"Pas de blessure notable",time:"6 jours/semaine max, gardes de 24 h et grosses contraintes horaires",
+      terrain:"Haute-Savoie, près de Megève",gear:"Rangers, sac de 40 L",life:"Sommeil 6 h 30 à 8 h 30, zéro tabac, zéro alcool",
+      watch:"Garmin Forerunner 955",nav:"Pas d’expérience particulière",gym:"Pas pour l’instant, dans 2–3 mois"},
+    gardes:{},drills:{},quiz:{}
   };
 }
 function load(){
   const base=defaults();
   try{
     const raw=localStorage.getItem(KEY);
-    if(raw){const s=JSON.parse(raw);return Object.assign(base,s,{profile:Object.assign(base.profile,s.profile||{})});}
+    if(raw){
+      const s=JSON.parse(raw);
+      const out=Object.assign(base,s,{profile:Object.assign(base.profile,s.profile||{}),answers:Object.assign(base.answers,s.answers||{})});
+      if(!s.v||s.v<2){ // anciennes valeurs par défaut → réponses du 28/11/2026
+        const p=out.profile, olds={age:"",runKm:15,runPeak:50,ruckKg:20,ruckKm:30};
+        const news={age:20,runKm:10,runPeak:55,ruckKg:25,ruckKm:40};
+        Object.keys(olds).forEach(k=>{if(p[k]===olds[k]||p[k]==null)p[k]=news[k]});
+        out.v=2;
+      }
+      ["gardes","drills","quiz"].forEach(k=>{if(!out[k])out[k]={}});
+      return out;
+    }
   }catch(e){}
   return base;
 }
@@ -534,48 +614,113 @@ function forceSession(list,w,title){
   return {kind:"force",title,min:ph===4?35:55,blocks,warm:"force"};
 }
 
+function z2cap(){const m=num(S.profile.fcmax,0)||(num(S.profile.age,0)?Math.round(208-0.7*num(S.profile.age,20)):0);return m?Math.round(m*0.78):0}
+function swimSession(w){
+  const ph=w.ph;
+  const plans=[
+    {m:1000,items:["200 m échauffement, nage au choix","Éducatifs 8 × 25 m : battements sur planche, rattrapé, 6 battements–1 bras–6 battements","4 × 50 m crawl souple, respiration tous les 3 temps, r 30 s","200 m souple dos ou brasse"]},
+    {m:1500,items:["300 m échauffement","Éducatifs 6 × 25 m","8 × 50 m crawl allure régulière, r 20 s","4 × 100 m crawl, r 30 s","200 m souple"]},
+    {m:2000,items:["300 m échauffement","6 × 25 m éducatifs","10 × 100 m crawl, r 20 s, allure 400 m visée + 5 s","4 × 50 m vite, r 40 s","200 m souple"]},
+    {m:2200,items:["300 m échauffement","400 m chrono 1 fois sur 2 semaines, sinon 3 × 200 m allure 400 m, r 45 s","Apnée : 4 × 15–25 m, r 1 min, TOUJOURS avec un maître-nageur ou un binôme qui regarde","Nage en tenue (tee-shirt + short) 2 × 100 m si le bassin l’autorise","200 m souple"]},
+    {m:1200,items:["200 m échauffement","6 × 50 m allure 400 m, r 30 s","200 m souple"]}
+  ];
+  const pl=w.deload?{m:800,items:["800 m souple, technique, aucune intensité"]}:plans[ph];
+  return {kind:"swim",title:"Natation"+(ph===0?" · technique":""),min:Math.round(pl.m/30)+10,blocks:[{h:"Piscine · ≈ "+pl.m.toLocaleString("fr-FR")+" m",items:pl.items.map(n=>({n}))}],warm:null};
+}
 function sessionFor(plan,wIdx,day){
   const w=plan.weeks[wIdx], p=S.profile;
   const km=w.runKm, last=wIdx===plan.N-1;
-  const qKm=Math.round(km*0.3), eKm=Math.round(km*0.25), lKm=Math.max(0,km-qKm-eKm);
-  const pace=6; // min/km en Z2 (estimation)
-  const five=+p.days===5;
+  const five=+p.days===5, swim=p.swim!==false&&p.swim!=="false";
+  const runs=five?2:3;
+  const qKm=Math.round(km*(runs===2?0.4:0.3)), eKm=runs===2?0:Math.round(km*0.25), lKm=Math.max(0,km-qKm-eKm);
+  const pace=6.3, cap=z2cap();
+  const capTxt=cap?" (FC < "+cap+")":"";
   if(last&&day>=4){
     return {kind:"rest",title:day===6?"Sélection : jour J ou veille":"Repos actif",min:20,blocks:[{h:"Avant la sélection",items:[{n:"20 min de marche, 5 min de mobilité, rien de plus"},{n:"Pieds inspectés, ongles coupés, strap prêt, chaussettes de rechange"},{n:"Glucides à chaque repas, 2–3 L d’eau, sommeil tôt"}]}],warm:null};
   }
   switch(day){
-    case 0: return forceSession(FORCE_A,w,"Force A · tirer + jambes");
+    case 0: {
+      const s=forceSession(forceA(),w,"Force A · tirer + jambes");
+      s.blocks.splice(1,0,{h:"Finisher pompes",items:[{n:"Pompes strictes, 2 séries max, repos 2 min",rx:"note le total"}]});
+      return s;
+    }
     case 1:
       if(w.test) return {kind:"test",title:"Test course",min:40,blocks:[{h:"Protocole",items:[{n:"Échauffement course complet + 3 lignes droites"},{n:"Test Cooper (distance en 12 min) ou 5 km chrono sur plat. Toujours le même test, au même endroit"},{n:"Note le résultat dans Suivi › Tests"}]}],warm:"run"};
-      { const q=runQuality(w); return {kind:"run",title:"Course · "+q.t,km:qKm,min:Math.round(qKm*5.5+10),blocks:[{h:"Séance",items:q.items.map(n=>({n}))}],warm:"run"}; }
+      { const q=runQuality(w); return {kind:"run",title:"Course · "+q.t,km:qKm,min:Math.round(qKm*5.8+10),blocks:[{h:"Séance",items:q.items.map(n=>({n}))}],warm:"run"}; }
     case 2: {
       const c=(w.ph===2||w.ph===3)&&!w.deload
-        ?{h:"Circuit force-endurance · EMOM 20 min",items:[{n:"Minute 1 : 5 tractions"},{n:"Minute 2 : 12 pompes"},{n:"Minute 3 : 15 squats sautés légers ou 10 step-ups/jambe avec gilet"},{n:"Minute 4 : 40 m portés fermier haltères + gilet"},{n:"5 tours. Si tu ne tiens plus la minute, enlève 1 rep partout"}]}
+        ?{h:"Circuit force-endurance · EMOM 20 min",items:[{n:"Minute 1 : 5 tractions"},{n:"Minute 2 : 15 pompes"},{n:"Minute 3 : 10 step-ups par jambe avec gilet"},{n:"Minute 4 : 40 m portés fermier haltères + gilet"},{n:"5 tours. Si tu ne tiens plus la minute, enlève 1 rep partout"}]}
         :{h:"Préhab · 12 min",items:PREHAB.map(id=>({n:EX[id].name,rx:EX[id].rx[w.ph],id}))};
-      const blocks=[];
-      if(!five) blocks.push({h:"Course",items:[{n:"Footing Z2 continu, aisance respiratoire, nez ou phrases complètes"},{n:eKm+" km environ"}]});
-      blocks.push(c);
-      blocks.push({h:"Orientation · 20 min",items:[{n:navModuleFor(w).t+" : relis la fiche, fais les exercices sur carte"}]});
-      return {kind:five?"force":"run",title:five?"Préhab + orientation":"Footing Z2 + "+(c.h.startsWith("Circuit")?"circuit":"préhab"),km:five?0:eKm,min:(five?0:Math.round(eKm*pace))+25,blocks,warm:"run"};
+      const nav={h:"Orientation · 20 min",items:[{n:navModuleFor(w).t+" : relis la fiche, puis 10 questions du quiz (onglet Orientation)"}]};
+      if(swim){
+        const sw=swimSession(w);
+        sw.blocks.push(c,nav);sw.min+=30;sw.title+=" + "+(c.h.startsWith("Circuit")?"circuit":"préhab");
+        return sw;
+      }
+      if(five) return {kind:"force",title:"Préhab + orientation",min:35,blocks:[c,nav],warm:null};
+      return {kind:"run",title:"Footing Z2 + "+(c.h.startsWith("Circuit")?"circuit":"préhab"),km:Math.round(km*0.25),min:Math.round(km*0.25*pace)+30,blocks:[{h:"Course",items:[{n:"Footing Z2 continu"+capTxt},{n:Math.round(km*0.25)+" km environ"}]},c,nav],warm:"run"};
     }
-    case 3:
-      if(w.test) return {kind:"test",title:"Tests force",min:50,blocks:[{h:"Ordre, 5 min de repos entre chaque",items:[{n:"Tractions strictes max (pronation, bras tendus, menton au-dessus)"},{n:"Dips max"},{n:"Pompes max en 2 min"},{n:"Gainage planche max (ou épreuve de ta sélection)"},{n:"Poids à jeun + tour de taille au nombril"}]}],warm:"force"};
-      return forceSession(FORCE_B,w,"Force B · pousser + chaîne arrière");
-    case 4: return {kind:"rest",title:"Repos",min:15,blocks:[{h:"Récupération",items:[{n:"Marche 20–30 min ou rien du tout"},{n:"Mobilité 10 min : hanches, chevilles, haut du dos"},{n:"Prépare la sortie de demain : carte, fiche de route, sac, eau"}]}],warm:null};
+    case 3: {
+      if(w.test) return {kind:"test",title:"Tests force",min:50,blocks:[{h:"Ordre, 5 min de repos entre chaque",items:[{n:"Tractions strictes max (pronation, bras tendus, menton au-dessus)"},{n:"Dips max"},{n:"Pompes max en 2 min"},{n:"Gainage planche max"},{n:"Poids à jeun + tour de taille au nombril"}]}],warm:"force"};
+      const s=forceSession(forceB(),w,"Force B · pousser + chaîne arrière");
+      if(swim&&!five&&eKm>0){
+        s.title+=" + footing";s.km=eKm;s.min+=Math.round(eKm*pace);
+        s.blocks.push({h:"Footing Z2 · le matin, ou juste après la force",items:[{n:eKm+" km très faciles"+capTxt},{n:"Si la force a été dure, raccourcis : c’est le moins important de la semaine"}]});
+      }
+      return s;
+    }
+    case 4: return {kind:"rest",title:"Repos complet",min:15,blocks:[{h:"Récupération",items:[{n:"Marche 20–30 min ou rien du tout"},{n:"Mobilité 10 min : hanches, chevilles, haut du dos"},{n:"Prépare la sortie de demain : carte, fiche de route, sac pesé, eau, frontale, météo et bulletin d’avalanche en hiver"}]}],warm:null};
     case 5: {
-      const t=Math.round(w.ruckKm/(w.ruckKg>=20?5.5:6)*60);
+      const dpk=[35,45,55,60,40][w.ph];
+      const dplus=Math.min(1500,Math.round(w.ruckKm*dpk/50)*50);
       const nav=navModuleFor(w);
-      if(w.ruckTest) return {kind:"test",title:"Test marche lestée · 8 km",km:8,min:t,blocks:[{h:"Protocole",items:[{n:"8 km sur parcours plat et mesuré, sac de "+w.ruckKg+" kg pesé"},{n:"Marche rapide, pas de course"+(w.ph>=3?" (sauf si ta sélection l’autorise)":"")},{n:"Chrono + état des pieds dans Suivi › Tests"}]}],warm:"ruck"};
-      const items=[{n:w.ruckKm+" km avec "+w.ruckKg+" kg dans le sac",rx:"≈ "+Math.floor(t/60)+" h "+pad(t%60)},{n:"Allure "+(w.ph<2?"6 km/h":"6–6,5 km/h")+", pas courts, descentes freinées"},{n:"Boire 500–750 ml/h, manger toutes les 45 min au-delà de 90 min"}];
-      if(w.ph===3&&!w.deload) items.push({n:"Avec dénivelé si possible : vise 400–800 m de D+"});
+      if(w.ruckTest){const tt=Math.round(8/5.5*60);return {kind:"test",title:"Test marche lestée · 8 km",km:8,min:tt,blocks:[{h:"Protocole",items:[{n:"8 km sur parcours plat et mesuré (la voie verte de l’Arve fait l’affaire), sac de "+w.ruckKg+" kg pesé"},{n:"Marche rapide en rangers, pas de course"+(w.ph>=3?" (sauf si ta sélection l’autorise)":"")},{n:"Chrono + état des pieds dans Suivi › Tests"}]}],warm:"ruck"};}
+      const t=Math.round((w.ruckKm/(w.ruckKg>=20?4.8:5.2)+dplus/100*(10/60))*60);
+      const items=[{n:w.ruckKm+" km avec "+String(w.ruckKg).replace(".",",")+" kg, environ "+dplus+" m de D+",rx:"≈ "+Math.floor(t/60)+" h "+pad(t%60)},{n:"Pas courts en montée, descentes freinées : c’est en descente que les genoux et les tibias trinquent"},{n:"En rangers "+(w.ph===0?"1 sortie sur 2 pour les roder":"à chaque fois")},{n:"Boire 500–750 ml/h, manger toutes les 45 min au-delà de 90 min"}];
       return {kind:"ruck",title:"Marche lestée"+(w.deload?" allégée":""),km:w.ruckKm,min:t,blocks:[{h:"Charge",items},{h:"Orientation terrain",items:[{n:nav.t},{n:nav.d}]}],warm:"ruck"};
     }
     case 6: {
       if(w.ph===4&&w.i===w.len-1) return {kind:"rest",title:"Repos",min:0,blocks:[{h:"Repos complet",items:[{n:"Dernière semaine : rien de plus que de la marche"}]}],warm:null};
       const b2b=w.ph===3&&!w.deload&&!w.test;
-      return {kind:"run",title:b2b?"Sortie longue · jambes fatiguées":"Sortie longue Z2",km:lKm,min:Math.round(lKm*pace),blocks:[{h:"Séance",items:[{n:lKm+" km en Z2, très facile, terrain varié"},{n:b2b?"Lendemain de marche lestée : c’est voulu, tu apprends à repartir fatigué. Ralentis autant qu’il faut":"Si tu dépasses 75 min : 30–60 g de glucides par heure"}]}],warm:"run"};
+      return {kind:"run",title:b2b?"Sortie longue · jambes fatiguées":"Sortie longue Z2",km:lKm,min:Math.round(lKm*pace),blocks:[{h:"Séance",items:[{n:lKm+" km en Z2"+capTxt+", terrain varié, chemins plutôt que bitume"},{n:"En montée : marche dès que la FC dépasse la limite. Marcher vite dans les pentes est un vrai entraînement pour la sélection"},{n:b2b?"Lendemain de marche lestée : c’est voulu, tu apprends à repartir fatigué. Ralentis autant qu’il faut":"Au-delà de 75 min : 30–60 g de glucides par heure"}]}],warm:"run"};
     }
   }
+}
+
+/* ---------- Gardes de 24 h : la semaine se réorganise ---------- */
+const PRIO=[5,1,0,6,3,2]; // marche lestée, qualité, force A, sortie longue, force B, mercredi
+function isGarde(d){return !!S.gardes[iso(d)]}
+function gardeSession(){
+  return {kind:"garde",title:"Garde 24 h",min:15,blocks:[
+    {h:"Si tu as un moment calme",items:[{n:"Pompes « graissage » : 4–6 séries à 50 % de ton max, étalées sur la garde, jamais à l’échec"},{n:"Préhab sans matériel : tibias contre un mur, mollets sur une marche, McGill big 3"},{n:"Orientation : relis le module de la semaine, 10 questions du quiz"}]},
+    {h:"Priorité",items:[{n:"Manger à heures fixes, boire, dormir dès que tu peux, même 20 min"}]}],warm:null};
+}
+function postGardeSession(w){
+  const items=[{n:"Sieste de 20 à 90 min avant toute séance"},{n:"Check-in vert : 30–40 min de Z2 très facile, ou marche + mobilité"},{n:"Rien d’intense, rien de lourd : après une nuit blanche, le risque de blessure grimpe et la séance rapporte peu"}];
+  if(w.ph===3) items.push({n:"Option sélection, 1 fois toutes les 3 semaines au plus et seulement si le check-in n’est pas rouge : 1 h de navigation ou 8–10 km de marche lestée facile, sur terrain connu. Tu apprends à décider fatigué."});
+  return {kind:"rest",title:"Lendemain de garde",min:40,blocks:[{h:"Récupération active",items}],warm:null};
+}
+function weekSchedule(plan,wIdx){
+  const base=DAYS.map((_,k)=>Object.assign({orig:k},sessionFor(plan,wIdx,k)));
+  const ws=addDays(mondayOf(parse(S.profile.start)),wIdx*7);
+  const g=DAYS.map((_,k)=>isGarde(addDays(ws,k)));
+  const post=DAYS.map((_,k)=>!g[k]&&(k===0?isGarde(addDays(ws,-1)):g[k-1]));
+  base.dropped=[];
+  if(!g.some(Boolean)&&!post.some(Boolean)) return base;
+  const w=plan.weeks[wIdx], out=Array(7).fill(null), pending=[];
+  g.forEach((x,k)=>{if(x)out[k]=gardeSession()});
+  PRIO.forEach(k=>{if(!out[k]&&!post[k])out[k]=base[k];else pending.push(base[k]);});
+  const dropped=[];
+  pending.forEach(s=>{
+    if(s.kind==="rest") return;
+    let best=-1,bd=9;
+    for(let k=0;k<7;k++){if(!out[k]&&!post[k]&&Math.abs(k-s.orig)<bd){best=k;bd=Math.abs(k-s.orig);}}
+    if(best>=0) out[best]=Object.assign({},s,{moved:DAYS_L[s.orig]});
+    else dropped.push(s);
+  });
+  for(let k=0;k<7;k++) if(!out[k]) out[k]=post[k]?postGardeSession(w):base[4];
+  out.dropped=dropped;
+  return out;
 }
 function navModuleFor(w){
   const pool=NAV.map((m,i)=>({m,i})).filter(o=>o.m.ph===Math.min(3,w.ph));
@@ -595,11 +740,13 @@ function verdict(ci){
   if(!ci) return null;
   const pain=num(ci.pain,0), bone=!!ci.bone;
   const avg=(num(ci.sleep,3)+num(ci.energy,3)+(6-num(ci.sore,3))+(6-num(ci.stress,3)))/4;
-  const hr=num(ci.hr,0), base=num(S.profile.restHR,0);
+  const hr=num(ci.hr,0), base=num(S.profile.restHR,0), hrv=ci.hrv||"";
+  const postG=isGarde(addDays(TODAY,-1));
   if(bone) return {c:"bad",t:"Pas d’impact aujourd’hui",d:"Douleur osseuse précise : pas de course ni de marche lestée. Vélo, natation ou haut du corps seulement. Si elle est encore là dans 3 jours ou fait mal au toucher, consulte (suspicion de fracture de fatigue)."};
   if(pain>=4) return {c:"bad",t:"Repos actif",d:"Douleur à "+pain+"/10 : on n’entraîne pas par-dessus. 20–30 min de marche, mobilité, et on réévalue demain."};
-  if(avg<2.5||(base&&hr&&hr>=base+8)) return {c:"bad",t:"Repos actif",d:"Ton corps est dans le rouge (sommeil, fatigue ou FC de repos élevée). 30 min de marche facile et mobilité. Une séance ratée ne compte pas, une blessure si."};
-  if(avg<3.5||pain>=2||(base&&hr&&hr>=base+5)) return {c:"warn",t:"Séance allégée",d:"Fais la séance prévue avec −30 % de volume (séries, km ou durée), et reste en Z2 même si une séance de qualité était prévue."+(pain>=2?" Douleur "+pain+"/10 : OK tant qu’elle ne monte pas pendant ni le lendemain.":"")};
+  if(avg<2.5||(base&&hr&&hr>=base+8)||(hrv==="bas"&&avg<3)) return {c:"bad",t:"Repos actif",d:"Ton corps est dans le rouge (sommeil, fatigue ou FC de repos élevée). 30 min de marche facile et mobilité. Une séance ratée ne compte pas, une blessure si."};
+  if(postG) return {c:"warn",t:"Lendemain de garde",d:"Sieste d’abord. Puis seulement du facile : Z2, marche, mobilité, quiz d’orientation. Ce qui était prévu de dur est déplacé dans la semaine."};
+  if(avg<3.5||pain>=2||(base&&hr&&hr>=base+5)||hrv==="bas"||hrv==="desequilibre") return {c:"warn",t:"Séance allégée",d:(hrv?"Statut VFC Garmin "+(hrv==="bas"?"bas":"déséquilibré")+". ":"")+"Fais la séance prévue avec −30 % de volume (séries, km ou durée), et reste en Z2 même si une séance de qualité était prévue."+(pain>=2?" Douleur "+pain+"/10 : OK tant qu’elle ne monte pas pendant ni le lendemain.":"")};
   return {c:"ok",t:"Feu vert",d:"Séance complète comme prévue."};
 }
 
@@ -649,12 +796,12 @@ function itemsHTML(items){
   }).join("")}</ul>`;
 }
 function sessionHTML(s,opts={}){
-  const kindLabel={force:"Force",run:"Course",ruck:"Marche lestée",rest:"Repos",test:"Test"}[s.kind];
+  const kindLabel={force:"Force",run:"Course",ruck:"Marche lestée",rest:"Repos",test:"Test",swim:"Natation",garde:"Garde"}[s.kind];
   const meta=[];
   if(s.min) meta.push("≈ "+s.min+" min");
   if(s.km) meta.push(s.km+" km");
   return `<div class="session-head"><h3>${esc(s.title)}</h3><span class="chip ${s.kind==="test"?"sig":s.kind==="rest"?"":"ol"}"><i class="kind k-${s.kind}"></i>${kindLabel}</span></div>
-  <div class="meta">${meta.map(m=>`<span>${m}</span>`).join("")}</div>
+  <div class="meta">${meta.map(m=>`<span>${m}</span>`).join("")}${s.moved?`<span class="moved">déplacée depuis ${s.moved.toLowerCase()}</span>`:""}</div>
   ${s.warm&&!opts.noWarm?`<details class="warm"><summary>${WARM[s.warm].t}</summary><ol>${WARM[s.warm].s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""}
   ${s.blocks.map(b=>`<div class="block"><h4>${esc(b.h)}</h4>${itemsHTML(b.items)}</div>`).join("")}`;
 }
@@ -665,7 +812,8 @@ function viewJour(){
   const wIdx=clamp(loc.wIdx,0,plan.N-1), day=loc.before?0:loc.day;
   const w=plan.weeks[wIdx];
   const today=iso(TODAY);
-  const s=loc.before?sessionFor(plan,0,0):sessionFor(plan,wIdx,day);
+  const sched=weekSchedule(plan,wIdx);
+  const s=loc.before?sessionFor(plan,0,0):sched[day];
   const ci=S.checkins[today]||null;
   const v=verdict(ci);
   const log=S.logs[today]||{};
@@ -673,10 +821,10 @@ function viewJour(){
   const st=(k,def)=>ci&&ci[k]!=null?ci[k]:def;
   const weekStart=addDays(mondayOf(parse(S.profile.start)),wIdx*7);
   const dayRows=DAYS.map((d,k)=>{
-    const ss=sessionFor(plan,wIdx,k), di=iso(addDays(weekStart,k)), l=S.logs[di];
+    const ss=sched[k], di=iso(addDays(weekStart,k)), l=S.logs[di];
     const past=di<today;
-    return `<div class="day ${di===today?"today":""}"><span class="d">${d} ${parse(di).getDate()}</span><span class="t"><i class="kind k-${ss.kind}"></i>${esc(ss.title)}<small>${ss.km?ss.km+" km · ":""}${ss.min?"≈ "+ss.min+" min":""}</small></span><span class="dot ${l&&l.done?"done":past&&ss.kind!=="rest"?"miss":""}" title="${l&&l.done?"Fait":"À faire"}"></span></div>`;
-  }).join("");
+    return `<div class="day ${di===today?"today":""}"><span class="d">${d} ${parse(di).getDate()}</span><span class="t"><i class="kind k-${ss.kind}"></i>${esc(ss.title)}<small>${ss.km?ss.km+" km · ":""}${ss.min?"≈ "+ss.min+" min":""}${ss.moved?" · déplacée":""}</small></span><button type="button" class="gbtn" data-g="${di}" aria-pressed="${!!S.gardes[di]}" title="Garde de 24 h ce jour">G</button><span class="dot ${l&&l.done?"done":past&&!["rest","garde"].includes(ss.kind)?"miss":""}" title="${l&&l.done?"Fait":"À faire"}"></span></div>`;
+  }).join("")+(sched.dropped&&sched.dropped.length?`<p class="adapt" style="margin-top:10px;font-size:.86rem">Sautée${sched.dropped.length>1?"s":""} cette semaine : ${sched.dropped.map(x=>esc(x.title)).join(", ")}. Ne la rattrape pas : on ne court pas après le plan.</p>`:"");
   app.innerHTML=`<section class="view">
   <div class="row between"><div><p class="eyebrow">${DAYS_L[(TODAY.getDay()+6)%7]} ${TODAY.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} · Semaine ${wIdx+1} · ${PHASES[w.ph].name}</p><h2>${loc.before?"Le programme démarre dans "+(-loc.diff)+" jour"+(-loc.diff>1?"s":""):loc.after?"Programme terminé":"Séance du jour"}</h2></div>
   <div class="row">${w.test?'<span class="chip sig">Semaine de tests</span>':""}${w.deload?'<span class="chip warn">Semaine allégée</span>':""}</div></div>
@@ -699,13 +847,14 @@ function viewJour(){
         <p class="muted" style="margin-bottom:10px;font-size:.88rem">30 secondes, avant la séance. Il décide si tu y vas à fond, allégé, ou pas.</p>
         <form id="ciForm" class="ci">
           ${[["sleep","Sommeil",1,5,"1 nul · 5 excellent"],["energy","Énergie",1,5,""],["sore","Courbatures",1,5,"1 aucune · 5 partout"],["stress","Stress",1,5,""],["pain","Douleur",0,10,"0 aucune · 10 max"]].map(([k,l,a,b])=>`<div class="ci-row"><label for="ci-${k}">${l}</label><input id="ci-${k}" type="range" min="${a}" max="${b}" value="${st(k,k==="pain"?0:3)}"><b id="ci-${k}-v">${st(k,k==="pain"?0:3)}</b></div>`).join("")}
+          <div class="ci-row"><label for="ci-hrv">VFC Garmin</label><select id="ci-hrv"><option value="">—</option>${[["equilibre","Équilibrée"],["desequilibre","Déséquilibrée"],["bas","Basse"]].map(([v2,l2])=>`<option value="${v2}" ${st("hrv","")===v2?"selected":""}>${l2}</option>`).join("")}</select><span></span></div>
           <div class="ci-row"><label for="ci-hr">FC repos</label><input id="ci-hr" type="number" inputmode="numeric" placeholder="${S.profile.restHR?"base "+S.profile.restHR:"optionnel"}" value="${esc(st("hr",""))}"><span></span></div>
           <label class="row" style="font-size:.9rem"><input id="ci-bone" type="checkbox" ${ci&&ci.bone?"checked":""}> Douleur osseuse précise (tibia, pied, hanche)</label>
           <div class="row"><button class="btn" type="submit">Valider</button></div>
         </form>
         ${v?`<div class="verdict ${v.c}" style="margin-top:12px"><span class="lamp"></span><div><b>${v.t}</b><br><span style="font-size:.9rem">${v.d}</span></div></div>`:""}
       </div>
-      <div class="card"><div class="row between" style="margin-bottom:6px"><h3 style="margin:0">Semaine ${wIdx+1}</h3><span class="mono muted" style="font-size:.8rem">course ${w.runKm} km · sac ${w.ruckKm} km × ${String(w.ruckKg).replace(".",",")} kg</span></div><div class="week">${dayRows}</div></div>
+      <div class="card"><div class="row between" style="margin-bottom:6px"><h3 style="margin:0">Semaine ${wIdx+1}</h3><span class="mono muted" style="font-size:.8rem">course ${w.runKm} km · sac ${w.ruckKm} km × ${String(w.ruckKg).replace(".",",")} kg</span></div><div class="week">${dayRows}</div><p class="muted" style="font-size:.8rem;margin-top:8px">Touche <b>G</b> sur un jour de garde : la semaine se réorganise. Les séances clés passent avant, le lendemain de garde devient facile.</p></div>
       <div class="card"><h3>Charge des 7 derniers jours</h3>
         <div class="kpis"><div class="kpi"><b>${Math.round(ac.a)}</b><span>charge aiguë (RPE×min)</span></div><div class="kpi"><b>${ac.days>=10&&ac.c?ac.ratio.toFixed(2).replace(".",","):"—"}</b><span>ratio aigu/chronique</span></div></div>
         <p class="muted" style="font-size:.85rem;margin-top:8px">${ac.days<10?"Le ratio s’affiche après 10 séances notées sur 4 semaines.":ac.ratio>1.3?"Au-dessus de 1,3 : tu montes trop vite. Allège les 3 prochains jours.":ac.ratio<0.8?"Sous 0,8 : tu perds de la forme, reviens au plan.":"Zone 0,8–1,3 : progression maîtrisée."}</p>
@@ -717,14 +866,21 @@ function viewJour(){
   ["sleep","energy","sore","stress","pain"].forEach(k=>{const el=document.getElementById("ci-"+k);el.addEventListener("input",()=>{document.getElementById("ci-"+k+"-v").textContent=el.value})});
   ciForm.addEventListener("submit",e=>{e.preventDefault();
     const o={};["sleep","energy","sore","stress","pain"].forEach(k=>o[k]=+document.getElementById("ci-"+k).value);
-    o.hr=document.getElementById("ci-hr").value;o.bone=document.getElementById("ci-bone").checked;
+    o.hr=document.getElementById("ci-hr").value;o.hrv=document.getElementById("ci-hrv").value;o.bone=document.getElementById("ci-bone").checked;
     S.checkins[today]=o;save();viewJour();});
+  bindGardes(viewJour);
   const lf=document.getElementById("logForm");
   if(lf) lf.addEventListener("submit",e=>{e.preventDefault();
     S.logs[today]={done:true,min:document.getElementById("lg-min").value,km:document.getElementById("lg-km").value,rpe:document.getElementById("lg-rpe").value||6,note:document.getElementById("lg-note").value,kind:s.kind,title:s.title};
     save();viewJour();});
 }
 
+function bindGardes(redraw){
+  document.querySelectorAll("[data-g]").forEach(b=>{
+    const h=()=>{const d=b.dataset.g;if(S.gardes[d])delete S.gardes[d];else S.gardes[d]=true;save();redraw();};
+    if(b.type==="checkbox") b.onchange=h; else b.onclick=h;
+  });
+}
 /* ---------- Programme ---------- */
 function viewProgramme(){
   const loc=where();
@@ -736,11 +892,16 @@ function viewProgramme(){
   const bar=plan.lens.map((l,i)=>`<div class="ph${i}" style="flex:${l}" title="${PHASES[i].name} · ${l} sem.">${l>=4?PHASES[i].name:""}</div>`).join("")+`<span class="now" style="left:calc(${nowPct}% - 1px)"></span>`;
   let acc=0;
   const cards=PHASES.map((p,i)=>{const a=acc+1;acc+=plan.lens[i];return `<div class="card ${plan.weeks[cur].ph===i?"cur":""}"><p class="eyebrow">Phase ${i} · S${a}–S${acc}</p><h3 style="margin:4px 0 6px">${p.name}</h3><p style="font-size:.9rem;margin-bottom:8px">${p.goal}</p><ul class="list" style="font-size:.86rem">${p.focus.map(f=>`<li>${f}</li>`).join("")}</ul></div>`}).join("");
-  const days=DAYS.map((d,k)=>{const s=sessionFor(plan,viewWeek,k);return `<div class="card"><p class="eyebrow">${DAYS_L[k]} ${fmtDate(iso(addDays(start,viewWeek*7+k)))}</p>${sessionHTML(s,{noWarm:true})}</div>`}).join("");
+  const sch=weekSchedule(plan,viewWeek);
+  const days=DAYS.map((d,k)=>{const s=sch[k], di=iso(addDays(start,viewWeek*7+k));return `<div class="card"><div class="row between"><p class="eyebrow">${DAYS_L[k]} ${fmtDate(di)}</p><label class="row" style="font-size:.8rem;gap:5px"><input type="checkbox" data-g="${di}" ${S.gardes[di]?"checked":""}> Garde</label></div>${sessionHTML(s,{noWarm:true})}</div>`}).join("")+(sch.dropped.length?`<div class="card adapt">Sautée${sch.dropped.length>1?"s":""} cette semaine à cause des gardes : ${sch.dropped.map(x=>esc(x.title)).join(", ")}.</div>`:"");
   const rows=plan.weeks.map((x,k)=>`<tr class="${k===cur?"cur":""} ${x.deload?"dl":""}"><td class="num">${x.n}</td><td>${fmtDate(iso(addDays(start,k*7)))}</td><td>${PHASES[x.ph].name}</td><td>${x.test?'<span class="chip sig">tests</span>':x.deload?'<span class="chip warn">allégée</span>':""}</td><td class="num">${x.runKm}</td><td class="num">${x.ruckKm}</td><td class="num">${String(x.ruckKg).replace(".",",")}</td></tr>`).join("");
   app.innerHTML=`<section class="view">
     <div><p class="eyebrow">${plan.N} semaines · du ${fmtDate(iso(start))} au ${fmtDate(iso(addDays(start,plan.N*7-1)))}</p><h2>Le plan, phase par phase</h2></div>
     <p class="lead">Quatre semaines de travail, une semaine allégée (3+1). Des tests au départ et à la fin de chaque grande phase pour vérifier que ça marche. Le volume de course ne monte jamais de plus de 10 % d’une semaine à l’autre, et la marche lestée monte la distance <em>ou</em> la charge, jamais les deux.</p>
+    <div class="cols even">
+      <div class="card"><h3>La semaine type</h3>${itemsHTML([{n:"Lundi : Force A + finisher pompes"},{n:"Mardi : course de qualité"},{n:S.profile.swim!==false?"Mercredi : natation + préhab ou circuit + orientation sur carte":"Mercredi : footing Z2 + préhab ou circuit + orientation sur carte"},{n:"Jeudi : Force B"+(S.profile.swim!==false&&+S.profile.days!==5?" + footing Z2 court":"")},{n:"Vendredi : repos complet"},{n:"Samedi : marche lestée en montagne + orientation terrain"},{n:"Dimanche : sortie longue trail en Z2"}])}</div>
+      <div class="card"><h3>Semaine avec gardes : l’ordre de priorité</h3><p class="muted" style="font-size:.88rem;margin-bottom:8px">Le jour de garde et le lendemain ne reçoivent rien de dur. Les séances se recasent dans cet ordre sur les jours libres. Ce qui ne rentre pas saute, et on ne rattrape pas.</p>${itemsHTML([{n:"1. Marche lestée"},{n:"2. Course de qualité"},{n:"3. Force A"},{n:"4. Sortie longue"},{n:"5. Force B"},{n:"6. Natation / footing du mercredi"}])}</div>
+    </div>
     <div class="phasebar" role="img" aria-label="Frise des phases">${bar}</div>
     <div class="phase-list">${cards}</div>
     <div class="row between" style="margin-top:8px"><h3>Semaine ${viewWeek+1} · ${PHASES[w.ph].name}${w.deload?" · allégée":""}${w.test?" · tests":""}</h3>
@@ -754,6 +915,7 @@ function viewProgramme(){
   document.getElementById("wPrev").onclick=()=>{viewWeek=Math.max(0,viewWeek-1);viewProgramme()};
   document.getElementById("wNext").onclick=()=>{viewWeek=Math.min(plan.N-1,viewWeek+1);viewProgramme()};
   document.getElementById("wNow").onclick=()=>{viewWeek=cur;viewProgramme()};
+  bindGardes(viewProgramme);
 }
 
 /* ---------- Force ---------- */
@@ -763,6 +925,23 @@ function viewForce(){
   const ids=Object.keys(EX).filter(id=>exFilter==="Tous"||EX[id].cat===exFilter);
   app.innerHTML=`<section class="view">
   <div><p class="eyebrow">Barre de traction · dips · banc 30/60/90° · 2 gilets 10 kg · 2 haltères 12,5 kg · élastiques 30 et 45 kg</p><h2>Force et densité musculaire</h2></div>
+  <div class="card raised prose"><h3>Ton point de départ</h3>
+    <p>D’après ton Strava, tu fais 3 à 4 séances de muscu par semaine depuis mai, souvent 1 h 15 à 2 h 30, et tu tires déjà +20 kg en tractions et en dips. <b>Ta force n’est pas ce qui te fera échouer. Ton endurance, si.</b></p>
+    <ul><li>On passe à <b>2 séances de 55–65 min</b> (+ un circuit court en phases Construction et Spécifique). Le temps gagné part dans la course, la marche et la natation.</li>
+    <li>On <b>garde l’intensité</b> (lest lourd, peu de reps) et on coupe le volume. Avec un déficit modéré, c’est ce qui préserve le muscle et la force.</li>
+    <li>Le point faible à combler, c’est l’<b>endurance de force</b> : pompes (30–40 → 80 en 2 min) et tractions (13 → 20+).</li></ul></div>
+  <div class="cols even">
+    <div class="card prose"><h3>Plan pompes : 35 → 80</h3>
+      <ul><li><b>Graissage (« grease the groove »), 5 jours sur 7</b> : 4 à 6 séries de 50 % de ton max réparties dans la journée (≈ 15–20 pompes), jamais à l’échec. Ça marche très bien en garde.</li>
+      <li><b>Lundi</b> : finisher 2 séries max, note le total.</li>
+      <li><b>Toutes les 2 semaines</b> : test max en 2 min. Ton graissage passe à 50 % du nouveau max.</li>
+      <li>Repère : environ +3 à +5 pompes par quinzaine les premiers mois.</li></ul></div>
+    <div class="card prose"><h3>Tractions : 13 → 20+</h3>
+      <ul><li>La force est là (+20 kg) : il manque l’endurance de répétition.</li>
+      <li><b>Graissage 3 jours sur 7</b>, en alternance avec les pompes : 4–5 séries de 5–6 tractions strictes.</li>
+      <li>En séance : les séries lestées gardent la force, la série max au poids du corps mesure l’endurance.</li>
+      <li>Garde des pauses de 48 h sans tractions avant les tests.</li></ul></div>
+  </div>
   <div class="cols even">
     <div class="card prose"><h3>Ce que « dense » veut dire ici</h3>
       <p>Tu pèses 84 kg à 18–19 % de gras, soit environ <b class="num">68 kg</b> de masse maigre. Si tu la gardes et que tu perds du gras, tu arrives à 78 kg vers 12 % et à 76 kg vers 10 %. Moins de poids à porter sur 40 km, la même force. C’est ça, l’objectif.</p>
@@ -780,8 +959,8 @@ function viewForce(){
       <p class="muted" style="font-size:.86rem">Phase actuelle : <b>${STR[ph].label}</b> · ${STR[ph].rpe} · ${STR[ph].rest}.</p></div>
   </div>
   <div class="cols even">
-    <div class="card"><h3>Force A · lundi</h3>${itemsHTML(FORCE_A.map(id=>({n:EX[id].name,rx:EX[id].rx[ph]})))}</div>
-    <div class="card"><h3>Force B · jeudi</h3>${itemsHTML(FORCE_B.map(id=>({n:EX[id].name,rx:EX[id].rx[ph]})))}</div>
+    <div class="card"><h3>Force A · lundi</h3>${itemsHTML(forceA().map(id=>({n:EX[id].name,rx:EX[id].rx[ph]})))}</div>
+    <div class="card"><h3>Force B · jeudi</h3>${itemsHTML(forceB().map(id=>({n:EX[id].name,rx:EX[id].rx[ph]})))}</div>
   </div>
   <div class="row between"><h3>Bibliothèque d’exercices</h3><div class="filter" id="exF">${["Tous",...CAT_ORDER].map(c=>`<button type="button" aria-pressed="${c===exFilter}">${c}</button>`).join("")}</div></div>
   <div class="ex-grid">${ids.map(id=>{const e=EX[id];return `<div class="card ex"><div class="row between"><h4>${e.name}</h4><span class="chip">${e.cat}</span></div><p class="why">${e.why}</p><ul>${e.cues.map(c=>`<li>${c}</li>`).join("")}</ul><div class="ladder">${e.ladder.map(l=>`<span>${l}</span>`).join("")}</div><p class="mono" style="font-size:.8rem">Cette phase : <b>${e.rx[ph]}</b></p></div>`}).join("")}</div>
@@ -792,7 +971,7 @@ function viewForce(){
 /* ---------- Course & marche ---------- */
 function viewCourse(){
   const age=num(S.profile.age,0);
-  const fcm=age?Math.round(208-0.7*age):0;
+  const fcm=num(S.profile.fcmax,0)||(age?Math.round(208-0.7*age):0);
   const z=(a,b)=>fcm?`${Math.round(fcm*a)}–${Math.round(fcm*b)} bpm`:"renseigne ton âge";
   app.innerHTML=`<section class="view">
   <div><p class="eyebrow">80 % facile · 20 % dur</p><h2>Course et marche lestée</h2></div>
@@ -818,8 +997,24 @@ function viewCourse(){
       <li><b>30/30</b> : VMA, utile pour le Luc Léger et les tests chronométrés.</li>
       <li><b>Sortie longue</b> : jusqu’à 2 h. Au-delà de 75 min, 30–60 g de glucides par heure (barre, compote, pâte de fruits).</li></ul></div>
   </div>
+  <div class="cols even">
+    <div class="card prose"><h3>Ta Forerunner 955</h3>
+      <ul><li><b>Zones</b> : ta FC max réglée est d’environ ${fcm||"?"} bpm. Fais le <b>test de seuil lactique guidé</b> de la montre (avec ceinture cardio) et règle les zones sur le seuil plutôt que sur la FC max : c’est plus juste pour toi.</li>
+      <li><b>Statut VFC</b> : porte la montre la nuit. Le matin, reporte le statut (équilibré, déséquilibré, bas) dans le check-in.</li>
+      <li><b>Disponibilité d’entraînement</b> et <b>temps de récupération</b> : utiles, mais c’est ton check-in qui tranche quand ils se contredisent.</li>
+      <li><b>Activités</b> : enregistre la marche lestée en « Randonnée » et écris la charge dans le titre (« ruck 20 kg »). Je pourrai la retrouver dans Strava.</li>
+      <li><b>Altimètre barométrique</b> : recale-le sur un point coté de la carte au départ. C’est un outil de navigation à part entière (voir Orientation).</li></ul></div>
+    <div class="card prose"><h3>L’hiver en Haute-Savoie</h3>
+      <ul><li><b>Bulletin d’avalanche</b> (BERA de Météo-France) avant toute sortie hors des routes et pistes damées. Pas de hors-sentier seul en terrain enneigé de plus de 30° (couche « carte des pentes » sur Géoportail).</li>
+      <li><b>Raquettes avec le sac</b> : ça compte comme une marche lestée, et c’est plus dur. Réduis la distance de 30 %.</li>
+      <li><b>Ski de fond ou ski de rando</b> en Z2 : excellent pour le moteur, sans impact. Ça peut remplacer la sortie longue de temps en temps.</li>
+      <li><b>Verglas</b> : crampons légers ou chaînes sur les rangers pour les routes forestières gelées.</li>
+      <li>Jours courts : frontale dans le sac à chaque sortie, itinéraire donné à quelqu’un, téléphone chargé (mais rangé).</li>
+      <li>Fond de vallée (voie verte de l’Arve, Passy–Sallanches) pour les séances de qualité et les tests : plat et mesurable.</li></ul></div>
+  </div>
   <div class="card prose"><h3>Chaussures et pieds</h3>
-    <ul><li>Les chaussures de sélection (rangers ou autre) doivent avoir <b>au moins 50 km</b> de marche avant le jour J, sans en avoir plus de 600.</li>
+    <ul><li>Les chaussures de sélection (rangers ou autre) doivent avoir <b>au moins 50 km</b> de marche avant le jour J, sans en avoir plus de 600. Tu as des rangers : une marche sur deux avec en phase Fondations, puis toutes.</li>
+    <li>Ton sac de 40 L suffit jusqu’à 25 kg si la charge est bien calée : poids lourds (haltère enroulé dans une serviette, bouteilles d’eau) collés au dos, entre les omoplates. Pèse le sac avec un pèse-bagage. Si la ceinture ne porte pas, prévois un sac de 50–60 L avec une vraie ceinture pour la phase Spécifique.</li>
     <li>Chaussettes en laine mérinos, ou sous-chaussette fine + chaussette épaisse : moins de frottement, moins d’ampoules.</li>
     <li>Pour la course, alterne deux paires de chaussures si possible : les contraintes varient, les tissus aussi.</li></ul></div>
   </section>`;
@@ -861,6 +1056,19 @@ function viewPrevention(){
       <li>Urines très foncées, crampes partout et malaise après une très grosse séance : urgence.</li></ul>
       <p class="muted" style="font-size:.84rem">Un kiné du sport en début de prépa pour un bilan (chevilles, hanches, épaules), c’est le meilleur investissement possible.</p></div>
   </div>
+  <div class="cols even">
+    <div class="card prose"><h3>Gardes de 24 h et sommeil</h3>
+      <ul><li>Une nuit blanche fait monter nettement le risque de blessure et baisser la qualité de la séance. Le lendemain de garde, c’est sieste puis séance facile.</li>
+      <li>Ta fatigue de garde te prépare au mental de la sélection, pas aux tendons. On ne charge pas lourd par-dessus.</li>
+      <li>En phase Spécifique, au maximum 1 séance « sous privation » toutes les 3 semaines, prévue, courte, sur terrain connu.</li>
+      <li>Tes nuits sans garde : vise 7 h 30 minimum. Tu dors entre 6 h 30 et 8 h 30 : la marge est sur les nuits à 6 h 30.</li>
+      <li>Semaine à 2 gardes ou plus : la semaine suivante ne monte pas en volume.</li></ul></div>
+    <div class="card prose"><h3>Ton profil de risque</h3>
+      <ul><li><b>Muscles forts, tendons pas habitués à courir</b> : 7 semaines sans course, et des jambes capables de produire beaucoup de force. C’est le profil typique de la périostite et de la tendinite d’Achille à la reprise.</li>
+      <li>Donc : course à 10 km par semaine au départ, montée de 10 % par semaine, tibias et mollets à chaque préhab.</li>
+      <li><b>Descentes en montagne avec le sac</b> : la charge excentrique sur les genoux est énorme. Pas courts, bâtons si autorisés à l’entraînement, et le dénivelé négatif progresse comme le positif.</li>
+      <li><b>Rangers</b> : rodage progressif, sinon ampoules et tendon d’Achille.</li></ul></div>
+  </div>
   <div class="card prose"><h3>Sur quoi c’est basé</h3>
     <ul style="font-size:.88rem">
       <li>Nordic hamstring curl : dans les essais sur footballeurs (Petersen 2011, van der Horst 2015), environ deux fois moins de blessures aux ischios.</li>
@@ -873,51 +1081,214 @@ function viewPrevention(){
 }
 
 /* ---------- Orientation ---------- */
+const DRILLS=[
+  {c:"Sur carte, chez toi · 10–20 min",l:[
+    ["flash","Lecture flash","Ouvre la carte au hasard : 60 s pour nommer 10 éléments de légende. Chronomètre-toi."],
+    ["relief","Relief caché","Sur un carré de 2 km, repère tous les sommets, cols, talwegs et croupes. Vérifie avec les noms de lieux."],
+    ["profil","Profil en long","Dessine sur papier le profil d’altitude d’un itinéraire de 3 km, puis compare avec l’outil profil de Géoportail."],
+    ["visi","Qui voit qui ?","Du point A, vois-tu le point B ? Justifie avec les courbes, puis va vérifier sur le terrain."],
+    ["fiche","Fiche de route express","4 tronçons : azimut, distance, doubles pas, temps, main courante, ligne d’arrêt. 15 min chrono."],
+    ["memo","Mémoire de tronçon","Regarde un tronçon 30 s, ferme la carte, décris-le de mémoire : virages, pente, ce que tu croises, où tu t’arrêtes."],
+    ["coord","Coordonnées en série","Donne la coordonnée à 8 chiffres de 10 points, puis place 10 coordonnées données par quelqu’un d’autre."],
+    ["choix","Trois itinéraires","Entre deux points, trace l’itinéraire direct, celui en contournement et celui en main courante. Estime le temps de chacun et choisis."]]},
+  {c:"En ville ou au parc · 20–40 min",l:[
+    ["etal","Étalonnage du double pas","100 m mesurés : en marche normale, rapide, avec 10 kg, avec 20 kg, en montée. Note tout dans Profil."],
+    ["azparc","5 azimuts","5 azimuts de 100–200 m entre arbres ou bancs. Objectif : moins de 10 m d’écart à l’arrivée."],
+    ["oeil","Distances à l’œil","Estime 10 distances entre 50 et 500 m, puis vérifie sur la carte. Note ton erreur moyenne."],
+    ["orient","Carte toujours orientée","30 min en ville avec le plan toujours orienté et le pouce sur ta position. Téléphone dans le sac."],
+    ["etoile","L’étoile","Depuis un point : 100 m à 0°, retour ; 100 m à 90°, retour ; puis 180° et 270°. Tu dois revenir pile au départ."]]},
+  {c:"En montagne · Passy, Megève, Aravis",l:[
+    ["tour","Tour d’horizon","Depuis un point haut, identifie sur la carte 5 sommets, 3 cols et 2 villages. Vérifie avec la boussole (azimut + carte)."],
+    ["cote","Point coté","Rejoins un point coté hors sentier par azimut et double pas (sans neige, terrain sûr)."],
+    ["crete","Main courante naturelle","Suis une crête ou un torrent sur 2 km en nommant chaque élément croisé, carte orientée."],
+    ["recoup","Recoupement réel","3 azimuts sur des sommets connus, trace les inverses, puis compare avec la position GPS (seulement après)."],
+    ["naismith","Ta vitesse de montée","Chronomètre une montée de 500 m de D+ avec sac. Calcule tes mètres par heure et corrige tes fiches de route."],
+    ["alti","Navigation à l’altimètre","Recale l’altimètre de la montre sur un point coté, puis utilise l’altitude pour te placer sur un versant ou une courbe."]]},
+  {c:"De nuit",l:[
+    ["nuitconnu","Parcours connu de nuit","Refais de nuit une boucle de 5 km faite de jour, frontale en lumière rouge."],
+    ["polaire","L’étoile Polaire","Trouve la Polaire avec la Grande Ourse, vérifie avec la boussole. Trois soirs de suite, puis sans boussole."],
+    ["nuitbal","3 balises de nuit","3 points faciles (croisement, pont, chapelle) à 1–2 km, sans GPS, en binôme si possible."]]},
+  {c:"Sous fatigue",l:[
+    ["finruck","Fin de marche lestée","À la fin de la marche du samedi : 3 azimuts et une localisation, chronométrés."],
+    ["calcfat","Calcul fatigué","Après une séance dure : 10 questions du quiz Calcul. Compare avec ton score au repos."],
+    ["garde","Quiz de garde","Pendant ou après une garde : 20 min de quiz Relief et Coordonnées. Pas de terrain seul en montagne quand tu es fatigué."]]},
+  {c:"En binôme",l:[
+    ["aveugle","Guide aveugle","Ton binôme te guide à la voix vers un point. À l’arrivée, tu dois dire où tu es sur la carte. Puis on inverse."],
+    ["traceur","Le traceur","Ton binôme trace 4 points sur ta carte, tu vas les chercher, il vérifie."],
+    ["cr","Compte rendu de position","Annonce ta position en 3 éléments : coordonnée, relief, élément remarquable. 30 secondes maximum."]]},
+  {c:"Courses d’orientation",l:[
+    ["ffco","Course FFCO","Une course officielle par mois dès la phase Construction : circuit jaune ou orange au début, puis violet."],
+    ["perma","Parcours permanent","Un parcours permanent d’orientation chronométré, à refaire pour battre ton temps."]]}
+];
+let orTab="quiz", quizType="mix", Q=null;
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[ri(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function contourSVG(fn,{N=60,size=300,eq=10,base=1200,marks=[]}={}){
+  const val=new Float32Array(N*N), st=size/(N-1);
+  let mn=1e9,mx=-1e9;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const v=fn(-1+2*i/(N-1),-1+2*j/(N-1));val[j*N+i]=v;if(v<mn)mn=v;if(v>mx)mx=v;}
+  const lv=(mx-mn)/9, segs={};
+  const it=(a,b,l)=>(l-a)/((b-a)||1e-9);
+  for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){
+    const a=val[j*N+i],b=val[j*N+i+1],c=val[(j+1)*N+i+1],d=val[(j+1)*N+i];
+    const lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d);
+    for(let k=Math.ceil((lo-mn)/lv);mn+k*lv<=hi;k++){
+      if(k<=0||k>=9) continue;
+      const l=mn+k*lv,p=[],x=i*st,y=j*st;
+      if((a<l)!==(b<l))p.push([x+it(a,b,l)*st,y]);
+      if((b<l)!==(c<l))p.push([x+st,y+it(b,c,l)*st]);
+      if((d<l)!==(c<l))p.push([x+it(d,c,l)*st,y+st]);
+      if((a<l)!==(d<l))p.push([x,y+it(a,d,l)*st]);
+      if(p.length>=2){(segs[k]=segs[k]||[]).push([p[0],p[1]]);if(p.length===4)segs[k].push([p[2],p[3]]);}
+    }
+  }
+  let out="";
+  Object.keys(segs).forEach(k=>{
+    const major=+k===5;
+    out+=`<path d="${segs[k].map(s=>`M${s[0][0].toFixed(1)} ${s[0][1].toFixed(1)}L${s[1][0].toFixed(1)} ${s[1][1].toFixed(1)}`).join("")}" fill="none" stroke="var(--contour)" stroke-width="${major?2.2:1.1}" stroke-linecap="round"/>`;
+  });
+  [2,5,8].forEach(k=>{
+    const sg=segs[k]; if(!sg||!sg.length) return;
+    const m=sg[Math.floor(sg.length*0.37)], x=(m[0][0]+m[1][0])/2, y=(m[0][1]+m[1][1])/2;
+    if(x<18||x>size-18||y<12||y>size-8) return;
+    out+=`<rect x="${(x-15).toFixed(1)}" y="${(y-8).toFixed(1)}" width="30" height="14" rx="3" fill="var(--paper)"/><text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-family="IBM Plex Mono,monospace" fill="var(--contour)">${base+k*eq}</text>`;
+  });
+  marks.forEach(m=>{out+=`<circle cx="${m.x}" cy="${m.y}" r="5" fill="var(--signal)"/><text x="${m.x+9}" y="${m.y+4}" font-size="13" font-weight="600" font-family="IBM Plex Sans,sans-serif" fill="var(--ink)">${m.t}</text>`;});
+  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Courbes de niveau">${out}<text x="${size-14}" y="18" font-size="12" font-family="IBM Plex Mono,monospace" fill="var(--muted)">N↑</text></svg>`;
+}
+const FORMS={
+  sommet:{l:"Sommet",f:(u,v)=>Math.exp(-((u-.1)**2+(v+.05)**2)/.32)+.08*u,e:"Courbes fermées, altitudes qui montent vers le centre."},
+  cuvette:{l:"Cuvette",f:(u,v)=>-Math.exp(-(u*u+v*v)/.3)+.1*u,e:"Courbes fermées, altitudes qui baissent vers le centre."},
+  col:{l:"Col",f:(u,v)=>Math.exp(-((u-.62)**2+v*v)/.16)+Math.exp(-((u+.62)**2+v*v)/.16),e:"Point bas entre deux hauteurs : les courbes forment deux « bosses » qui se font face."},
+  talweg:{l:"Talweg (vallon)",f:(u,v)=>-.9*v+.65*(1-Math.exp(-u*u/.09)),e:"Les V pointent vers l’amont, vers les altitudes plus hautes. L’eau coule dans l’axe."},
+  croupe:{l:"Croupe / éperon",f:(u,v)=>-.9*v+.65*Math.exp(-u*u/.09),e:"Les V pointent vers l’aval, vers les altitudes plus basses. Une crête suit l’axe."}
+};
+function genQuiz(type){
+  if(type==="mix") type=pick(["relief","relief","pente","azimut","coord","calcul","calcul"]);
+  if(type==="relief"){
+    const key=pick(Object.keys(FORMS)), F=FORMS[key], th=rnd(0,Math.PI*2), c=Math.cos(th), sn=Math.sin(th);
+    const svg=contourSVG((u,v)=>F.f(c*u-sn*v,sn*u+c*v),{base:ri(8,18)*100});
+    return {type:"relief",q:"Quelle forme de relief au centre de la carte ?",svg,opts:shuffle(Object.keys(FORMS).map(k=>({v:k,l:FORMS[k].l}))),ans:key,expl:F.e};
+  }
+  if(type==="pente"){
+    const sg=Math.random()<.5?1:-1;
+    const svg=contourSVG((u,v)=>-v*(1.1+.7*Math.tanh(sg*u*4)),{base:ri(8,18)*100,marks:[{x:75,y:150,t:"A"},{x:225,y:150,t:"B"}]});
+    return {type:"pente",q:"Où la pente est-elle la plus raide ?",svg,opts:[{v:"A",l:"En A"},{v:"B",l:"En B"}],ans:sg>0?"B":"A",expl:"Courbes serrées = pente raide. Courbes espacées = pente douce."};
+  }
+  if(type==="azimut"){
+    let ax,ay,bx,by;
+    do{ax=ri(40,260);ay=ri(40,260);bx=ri(40,260);by=ri(40,260);}while(Math.hypot(bx-ax,by-ay)<110);
+    const az=(Math.atan2(bx-ax,-(by-ay))*180/Math.PI+360)%360;
+    const svg=`<svg viewBox="0 0 300 300" role="img" aria-label="Deux points">${[50,100,150,200,250].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="300" stroke="var(--grid)" stroke-width="1"/><line x1="0" y1="${x}" x2="300" y2="${x}" stroke="var(--grid)" stroke-width="1"/>`).join("")}<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="var(--line)" stroke-dasharray="4 4"/><circle cx="${ax}" cy="${ay}" r="5" fill="var(--olive)"/><text x="${ax+8}" y="${ay-6}" font-size="13" font-weight="600" fill="var(--ink)">A</text><circle cx="${bx}" cy="${by}" r="5" fill="var(--signal)"/><text x="${bx+8}" y="${by-6}" font-size="13" font-weight="600" fill="var(--ink)">B</text><text x="282" y="18" font-size="12" font-family="IBM Plex Mono,monospace" fill="var(--muted)">N↑</text></svg>`;
+    return {type:"azimut",q:"Estime à l’œil l’azimut de A vers B, en degrés. Réussi si tu es à ±10°.",svg,input:"°",ans:az,tol:10,circ:true,expl:"Azimut réel : "+Math.round(az)+"°. Repères : 0° nord (haut), 90° est, 180° sud, 270° ouest. Coupe en quarts, puis en tiers de quart (30°)."};
+  }
+  if(type==="coord"){
+    const e=ri(30,38), n=ri(50,58), i=ri(0,9), j=ri(0,9);
+    const X=40+(i+.5)*22, Y=260-(j+.5)*22;
+    const ticks=Array.from({length:11},(_,k)=>`<line x1="${40+k*22}" y1="260" x2="${40+k*22}" y2="${k%5?254:250}" stroke="var(--muted)"/><line x1="40" y1="${260-k*22}" x2="${k%5?46:50}" y2="${260-k*22}" stroke="var(--muted)"/>`).join("");
+    const svg=`<svg viewBox="0 0 300 300" role="img" aria-label="Carré kilométrique"><rect x="40" y="40" width="220" height="220" fill="none" stroke="#3D7A96" stroke-width="1.6"/>${ticks}<text x="40" y="280" text-anchor="middle" font-size="12" font-family="IBM Plex Mono,monospace" fill="#3D7A96">${e}</text><text x="260" y="280" text-anchor="middle" font-size="12" font-family="IBM Plex Mono,monospace" fill="#3D7A96">${e+1}</text><text x="32" y="264" text-anchor="end" font-size="12" font-family="IBM Plex Mono,monospace" fill="#3D7A96">${n}</text><text x="32" y="44" text-anchor="end" font-size="12" font-family="IBM Plex Mono,monospace" fill="#3D7A96">${n+1}</text><circle cx="${X}" cy="${Y}" r="5" fill="var(--signal)"/></svg>`;
+    const fmt=(a,b,c,d)=>`${a}${b} ${c}${d}`;
+    const good=fmt(e,i,n,j);
+    const opts=[good,fmt(n,j,e,i),fmt(e,(i+1)%10,n,j),fmt(e,i,n,(j+9)%10)];
+    return {type:"coord",q:"Coordonnée à 6 chiffres du point orange (100 m de précision) ?",svg,opts:shuffle(opts.map(o=>({v:o,l:o}))),ans:good,expl:"On lit d’abord vers la droite (easting) : "+e+" puis "+i+" dixièmes. Ensuite vers le haut (northing) : "+n+" puis "+j+" dixièmes."};
+  }
+  // calcul
+  const k=pick(["echelle","inverse","mils","decl","dp","temps"]);
+  if(k==="echelle"){const sc=pick([25000,50000]),cm=ri(3,40)/2;return {type:"calcul",q:"Carte au 1:"+sc.toLocaleString("fr-FR")+". "+cm.toLocaleString("fr-FR")+" cm sur la carte = combien de mètres ?",input:"m",ans:cm*sc/100,tol:cm*sc/100*.03,expl:"1 cm = "+sc/100+" m, donc "+(cm*sc/100).toLocaleString("fr-FR")+" m."};}
+  if(k==="inverse"){const a=ri(0,359);return {type:"calcul",q:"Azimut aller "+a+"°. Azimut retour ?",input:"°",ans:(a+180)%360,tol:1,circ:true,expl:"± 180° : "+((a+180)%360)+"°."};}
+  if(k==="mils"){const a=ri(5,72)*5;return {type:"calcul",q:a+"° en millièmes (6400 = 360°) ?",input:"mils",ans:a*6400/360,tol:20,expl:"× 17,8 : environ "+Math.round(a*6400/360)+" millièmes."};}
+  if(k==="decl"){const a=ri(10,350),d=num(S.profile.decl,3);return {type:"calcul",q:"Azimut mesuré sur la carte : "+a+"°. Déclinaison "+String(d).replace(".",",")+"° Est. Que règles-tu sur la boussole ?",input:"°",ans:((a-d)%360+360)%360,tol:1,circ:true,expl:"Carte → boussole : on retire la déclinaison Est. "+a+" − "+d+" = "+(((a-d)%360+360)%360)+"°."};}
+  if(k==="dp"){const e=num(S.profile.pace100,64)||64,d=ri(3,18)*50;return {type:"calcul",q:"Étalonnage "+e+" doubles pas / 100 m. Combien de doubles pas pour "+d+" m ?",input:"dp",ans:e*d/100,tol:3,expl:e+" × "+d/100+" = "+Math.round(e*d/100)+" doubles pas."};}
+  const dist=ri(6,20),up=ri(2,12)*100,sp=pick([5,4]);const ans=dist/sp*60+up/100*10;
+  return {type:"calcul",q:dist+" km, "+up+" m de montée, "+(sp===4?"sac de 20 kg (4 km/h)":"sans sac (5 km/h)")+". Temps estimé en minutes ?",input:"min",ans,tol:ans*.08,expl:dist+" ÷ "+sp+" × 60 = "+Math.round(dist/sp*60)+" min, + "+up/100*10+" min de montée = "+Math.round(ans)+" min."};
+}
+function quizScore(t){const q=S.quiz[t]||{n:0,ok:0};return q}
+function renderQuiz(){
+  const box=document.getElementById("quizBox"); if(!box) return;
+  if(!Q) Q=genQuiz(quizType);
+  const types=[["mix","Mélange"],["relief","Relief"],["pente","Pente"],["azimut","Azimut à l’œil"],["coord","Coordonnées"],["calcul","Calcul"]];
+  const stats=types.slice(1).map(([t,l])=>{const q=quizScore(t);return `<div class="kpi"><b>${q.n?Math.round(q.ok/q.n*100)+" %":"—"}</b><span>${l} · ${q.n} essai${q.n>1?"s":""}</span></div>`}).join("");
+  box.innerHTML=`<div class="filter" id="qT">${types.map(([t,l])=>`<button type="button" data-t="${t}" aria-pressed="${t===quizType}">${l}</button>`).join("")}</div>
+  <div class="card raised quiz"><div class="stage">${Q.svg?`<div>${Q.svg}</div>`:""}<div style="display:grid;gap:12px;align-content:start;min-width:0">
+    <p class="eyebrow">${{relief:"Relief",pente:"Pente",azimut:"Azimut à l’œil",coord:"Coordonnées",calcul:"Calcul"}[Q.type]}</p>
+    <h3>${esc(Q.q)}</h3>
+    ${Q.opts?`<div class="opts">${Q.opts.map(o=>`<button type="button" data-v="${esc(o.v)}">${esc(o.l)}</button>`).join("")}</div>`:`<form id="qF" class="row"><input id="qIn" type="number" step="any" inputmode="decimal" style="max-width:160px" placeholder="${Q.input}" autocomplete="off"><button class="btn" type="submit">Valider</button></form>`}
+    <div id="qFb"></div>
+  </div></div></div>
+  <div class="kpis">${stats}</div>`;
+  box.querySelectorAll("#qT button").forEach(b=>b.onclick=()=>{quizType=b.dataset.t;Q=genQuiz(quizType);renderQuiz()});
+  const done=(ok,given)=>{
+    const st=S.quiz[Q.type]||{n:0,ok:0};st.n++;if(ok)st.ok++;S.quiz[Q.type]=st;save();
+    document.getElementById("qFb").innerHTML=`<div class="fb ${ok?"ok":"ko"}"><b>${ok?"Juste.":"Pas tout à fait."}</b> ${esc(Q.expl)}</div><div class="row" style="margin-top:10px"><button class="btn sig" type="button" id="qNext">Question suivante</button></div>`;
+    document.getElementById("qNext").onclick=()=>{Q=genQuiz(quizType);renderQuiz()};
+  };
+  if(Q.opts) box.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+    if(box.querySelector(".opts .right")) return;
+    const ok=b.dataset.v===Q.ans;
+    box.querySelectorAll(".opts button").forEach(x=>{if(x.dataset.v===Q.ans)x.classList.add("right")});
+    if(!ok) b.classList.add("wrong");
+    done(ok);
+  });
+  else document.getElementById("qF").onsubmit=e=>{e.preventDefault();
+    if(document.getElementById("qNext")) return;
+    const g=num(document.getElementById("qIn").value,NaN); if(!isFinite(g)) return;
+    let d=Math.abs(g-Q.ans); if(Q.circ) d=Math.min(d,360-d);
+    done(d<=Q.tol);
+  };
+}
 function viewOrientation(){
   const ph=plan.weeks[clamp(where().wIdx,0,plan.N-1)].ph;
-  const svg=`<svg viewBox="0 0 520 200" role="img" aria-label="Courbes de niveau : talweg et croupe">
+  const tabs=[["quiz","Entraînement"],["terrain","Exercices terrain"],["cours","Cours"],["outils","Outils"]];
+  const done=Object.keys(S.nav).filter(k=>S.nav[k]).length;
+  let body="";
+  if(orTab==="quiz"){
+    body=`<p class="lead">Des questions générées à l’infini : lecture du relief, raideur de pente, azimut à l’œil, coordonnées, calculs de terrain. 10 questions par jour suffisent. Quand tu dépasses 90 % sur un type, passe au suivant.</p><div id="quizBox" style="display:grid;gap:14px"></div>`;
+  } else if(orTab==="terrain"){
+    const total=DRILLS.reduce((a,c)=>a+c.l.length,0), tried=DRILLS.reduce((a,c)=>a+c.l.filter(d=>S.drills[d[0]]).length,0);
+    body=`<p class="lead">${total} exercices pour transformer le cours en réflexe. Coche +1 à chaque fois que tu en fais un. Vise au moins 2 exercices par semaine : un sur carte le mercredi, un sur le terrain le samedi.</p>
+    <p class="mono muted" style="font-size:.85rem">${tried}/${total} exercices déjà essayés</p>
+    <div class="ex-grid">${DRILLS.map(cat=>`<div class="card"><h3>${cat.c}</h3>${cat.l.map(([id,t,d])=>`<div class="drill"><div style="min-width:0"><b>${t}</b><p class="muted">${d}</p></div><div class="cnt"><span>${S.drills[id]||0}×</span><button type="button" class="btn ghost small" data-dr="${id}">+1</button></div></div>`).join("")}</div>`).join("")}</div>
+    <p class="adapt" style="font-size:.88rem">Montagne en hiver : pas de hors-sentier seul en terrain enneigé ou avalancheux. Lis le bulletin d’avalanche (BERA) avant chaque sortie et laisse ton itinéraire à quelqu’un.</p>`;
+  } else if(orTab==="cours"){
+    const svg=`<svg viewBox="0 0 520 200" role="img" aria-label="Courbes de niveau : talweg et croupe">
     <g fill="none" stroke="var(--contour)" stroke-width="1.4">
       <path d="M20 80 L110 80 L150 40 L190 80 L240 80" stroke-width="2.6"/><path d="M20 115 L110 115 L150 75 L190 115 L240 115"/><path d="M20 150 L110 150 L150 110 L190 150 L240 150"/>
       <path d="M280 70 L370 70 L410 110 L450 70 L470 70" stroke-width="2.6"/><path d="M280 105 L370 105 L410 145 L450 105 L470 105"/><path d="M280 140 L370 140 L410 180 L450 140 L470 140"/>
     </g>
     <path d="M150 44 L150 192" stroke="var(--olive)" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
-    <g font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--muted)">
-      <text x="244" y="84">300</text><text x="244" y="119">295</text><text x="244" y="154">290</text>
-      <text x="474" y="74">300</text><text x="474" y="109">295</text><text x="474" y="144">290</text>
-    </g>
+    <g font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--muted)"><text x="244" y="84">300</text><text x="244" y="119">295</text><text x="244" y="154">290</text><text x="474" y="74">300</text><text x="474" y="109">295</text><text x="474" y="144">290</text></g>
     <g font-family="IBM Plex Sans,sans-serif" font-size="13" fill="var(--ink)" font-weight="600"><text x="20" y="20">TALWEG : le V pointe vers l’amont</text><text x="280" y="20">CROUPE : le V pointe vers l’aval</text></g>
-    <g font-family="IBM Plex Sans,sans-serif" font-size="11" fill="var(--olive)"><text x="158" y="188">ruisseau ↓</text></g>
+    <text x="158" y="188" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="var(--olive)">ruisseau ↓</text>
     <path d="M410 34 l-6 10 h12z" fill="var(--signal)"/><text x="420" y="43" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--signal)">sommet 312</text>
-    <path d="M410 50 L410 192" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 5" fill="none"/><text x="416" y="192" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="var(--muted)">ligne de crête</text>
-  </svg>`;
+    <path d="M410 50 L410 192" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 5" fill="none"/><text x="416" y="192" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="var(--muted)">ligne de crête</text></svg>`;
+    body=`<p class="lead">12 modules dans l’ordre. Le mercredi tu étudies 20 min sur carte, le samedi tu appliques pendant la marche lestée. ${done}/12 maîtrisés.</p>
+    <div class="cols"><div class="stack">${NAV.map((m,i)=>`<div class="card mod ${S.nav[i]?"done":""}"><span class="n">${pad(i+1)}</span><div style="display:grid;gap:8px;min-width:0"><div class="row between"><h3 style="margin:0;font-size:1.1rem">${m.t}</h3><span class="chip ${m.ph===Math.min(3,ph)?"sig":""}">${PHASES[m.ph].name}</span></div><ul class="list" style="font-size:.9rem">${m.k.map(x=>`<li>${x}</li>`).join("")}</ul><p style="font-size:.9rem"><b>Exercice terrain :</b> ${m.d}</p><label class="row" style="font-size:.88rem"><input type="checkbox" data-nav="${i}" ${S.nav[i]?"checked":""}> Maîtrisé</label></div></div>`).join("")}</div>
+    <div class="stack"><div class="card"><h3>Lire le relief</h3><figure>${svg}<figcaption>Les deux dessins se ressemblent : seules les cotes d’altitude disent si tu es dans un creux (talweg, l’eau coule dans l’axe) ou sur une bosse (croupe, la crête suit l’axe). Courbe épaisse = courbe maîtresse.</figcaption></figure></div>
+    <div class="card prose"><h3>Ta zone : Passy, Megève, Chamonix</h3><ul>
+      <li><b>Cartes IGN TOP 25</b> : 3531 OT (Megève, col des Aravis) et 3531 ET (Chamonix, massif du Mont-Blanc). Vérifie sur le tableau d’assemblage IGN laquelle couvre ton point de départ.</li>
+      <li><b>MGRS</b> : tu es en zone <b>32T</b> (à l’est du méridien 6° E). Attention, la zone 31T commence juste à l’ouest d’Annecy.</li>
+      <li><b>Déclinaison</b> : environ +3° Est en 2026. Lis la valeur et la variation annuelle dans la marge de ta carte.</li>
+      <li><b>Relief</b> : tu as le meilleur terrain possible pour apprendre les courbes. Les Aravis, le plateau d’Assy et les Fiz offrent talwegs, croupes et cols à chaque sortie.</li>
+      <li><b>Géoportail</b> : la couche « carte des pentes » pour repérer les pentes de plus de 30° en hiver.</li></ul></div>
+    <div class="card prose"><h3>Matériel</h3><ul><li>Carte papier TOP 25, pas seulement l’appli.</li><li>Boussole à visée graduée en millièmes (6400 = 360°).</li><li>Porte-carte étanche, crayon gras, frontale avec lumière rouge, compte-pas à perles.</li><li>Les clubs de course d’orientation et les parcours permanents en forêt : le meilleur terrain d’entraînement.</li></ul></div></div></div>`;
+  } else {
+    body=`<div class="ex-grid">
+      <div class="card calc"><h3>Échelle</h3><div class="grid-f"><label class="f"><span>Sur la carte (cm)</span><input id="sc-cm" type="number" step="0.1" value="4"></label><label class="f"><span>Échelle</span><select id="sc-sc"><option value="25000">1:25 000</option><option value="50000">1:50 000</option><option value="100000">1:100 000</option></select></label></div><div class="out" id="sc-out"></div></div>
+      <div class="card calc"><h3>Double pas</h3><div class="grid-f"><label class="f"><span>Doubles pas / 100 m</span><input id="dp-e" type="number" value="${esc(S.profile.pace100||64)}"></label><label class="f"><span>Distance (m)</span><input id="dp-d" type="number" value="650"></label><label class="f"><span>Conditions</span><select id="dp-c"><option value="1">Plat, sans sac</option><option value="1.06">Sac 15–25 kg</option><option value="1.12">Montée / sous-bois</option><option value="1.2">Nuit ou hors sentier</option></select></label></div><div class="out" id="dp-out"></div><p class="muted" style="font-size:.82rem">Les coefficients sont des moyennes : étalonne-toi dans chaque condition (module 05).</p></div>
+      <div class="card calc"><h3>Azimut</h3><div class="grid-f"><label class="f"><span>Azimut carte (°)</span><input id="az-a" type="number" value="72"></label><label class="f"><span>Déclinaison (° Est +)</span><input id="az-d" type="number" step="0.1" value="${esc(S.profile.decl??3)}"></label></div><div class="out" id="az-out"></div><p class="muted" style="font-size:.82rem">≈ +3° Est autour de Passy en 2026. Vérifie dans la marge de ta carte ou avec le calculateur de la NOAA.</p></div>
+      <div class="card calc"><h3>Temps de marche</h3><div class="grid-f"><label class="f"><span>Distance (km)</span><input id="tm-d" type="number" step="0.1" value="12"></label><label class="f"><span>Montée totale (m)</span><input id="tm-up" type="number" value="800"></label><label class="f"><span>Sac</span><select id="tm-s"><option value="5">Léger</option><option value="4.5">10–15 kg</option><option value="4">20 kg et +</option></select></label><label class="f"><span>Terrain</span><select id="tm-t"><option value="1">Chemin, jour</option><option value="1.3">Hors sentier ou nuit</option><option value="1.6">Hors sentier de nuit</option><option value="1.4">Raquettes</option></select></label></div><div class="out" id="tm-out"></div></div>
+    </div>`;
+  }
   app.innerHTML=`<section class="view">
   <div><p class="eyebrow">Carte IGN TOP 25 · boussole à visée · zéro GPS</p><h2>Cartographie et orientation</h2></div>
-  <p class="lead">L’orientation se travaille comme un muscle : un peu chaque semaine, puis sous fatigue. Le mercredi tu étudies 20 min sur carte, le samedi tu appliques sur le terrain pendant la marche lestée. 12 modules, dans l’ordre.</p>
-  <div class="cols">
-    <div class="stack">
-      ${NAV.map((m,i)=>`<div class="card mod ${S.nav[i]?"done":""}"><span class="n">${pad(i+1)}</span><div style="display:grid;gap:8px;min-width:0"><div class="row between"><h3 style="margin:0;font-size:1.1rem">${m.t}</h3><span class="chip ${m.ph===Math.min(3,ph)?"sig":""}">${PHASES[m.ph].name}</span></div><ul class="list" style="font-size:.9rem">${m.k.map(x=>`<li>${x}</li>`).join("")}</ul><p style="font-size:.9rem"><b>Exercice terrain :</b> ${m.d}</p><label class="row" style="font-size:.88rem"><input type="checkbox" data-nav="${i}" ${S.nav[i]?"checked":""}> Maîtrisé</label></div></div>`).join("")}
-    </div>
-    <div class="stack">
-      <div class="card"><h3>Lire le relief</h3><figure>${svg}<figcaption>Les deux dessins se ressemblent : seules les cotes d’altitude disent si tu es dans un creux (talweg, l’eau coule dans l’axe) ou sur une bosse (croupe, la crête suit l’axe). Courbe épaisse = courbe maîtresse.</figcaption></figure></div>
-      <div class="card calc"><h3>Échelle</h3>
-        <div class="grid-f"><label class="f"><span>Sur la carte (cm)</span><input id="sc-cm" type="number" step="0.1" value="4"></label><label class="f"><span>Échelle</span><select id="sc-sc"><option value="25000">1:25 000</option><option value="50000">1:50 000</option><option value="100000">1:100 000</option></select></label></div>
-        <div class="out" id="sc-out"></div></div>
-      <div class="card calc"><h3>Double pas</h3>
-        <div class="grid-f"><label class="f"><span>Doubles pas / 100 m</span><input id="dp-e" type="number" value="${esc(S.profile.pace100||64)}"></label><label class="f"><span>Distance (m)</span><input id="dp-d" type="number" value="650"></label>
-        <label class="f"><span>Conditions</span><select id="dp-c"><option value="1">Plat, sans sac</option><option value="1.06">Sac 15–20 kg</option><option value="1.12">Montée / sous-bois</option><option value="1.2">Nuit ou hors sentier</option></select></label></div>
-        <div class="out" id="dp-out"></div><p class="muted" style="font-size:.82rem">Les coefficients sont des moyennes : étalonne-toi dans chaque condition (module 05).</p></div>
-      <div class="card calc"><h3>Azimut</h3>
-        <div class="grid-f"><label class="f"><span>Azimut carte (°)</span><input id="az-a" type="number" value="72"></label><label class="f"><span>Déclinaison (° Est +)</span><input id="az-d" type="number" step="0.1" value="1.5"></label></div>
-        <div class="out" id="az-out"></div><p class="muted" style="font-size:.82rem">En France la déclinaison est faible (de ~0° à l’ouest à ~+3° à l’est) et augmente chaque année. Lis la valeur dans la marge de ta carte et ajoute la variation annuelle, ou utilise le calculateur de la NOAA.</p></div>
-      <div class="card calc"><h3>Temps de marche</h3>
-        <div class="grid-f"><label class="f"><span>Distance (km)</span><input id="tm-d" type="number" step="0.1" value="12"></label><label class="f"><span>Montée totale (m)</span><input id="tm-up" type="number" value="400"></label>
-        <label class="f"><span>Sac</span><select id="tm-s"><option value="5">Léger</option><option value="4.5">10–15 kg</option><option value="4">20 kg et +</option></select></label><label class="f"><span>Terrain</span><select id="tm-t"><option value="1">Chemin, jour</option><option value="1.3">Hors sentier ou nuit</option><option value="1.6">Hors sentier de nuit</option></select></label></div>
-        <div class="out" id="tm-out"></div></div>
-      <div class="card prose"><h3>Matériel et où s’entraîner</h3>
-        <ul><li>Carte IGN TOP 25 de ta zone (papier, pas seulement l’appli).</li><li>Boussole à visée avec graduation en millièmes si ta sélection est militaire (6400 millièmes = 360°).</li><li>Porte-carte étanche, crayon gras, frontale avec lumière rouge, compte-pas à perles.</li><li>Les clubs de course d’orientation (FFCO) et les parcours permanents en forêt : le meilleur terrain d’entraînement gratuit qui existe.</li></ul></div>
-    </div>
-  </div></section>`;
+  <div class="seg" id="orSeg">${tabs.map(([k,l])=>`<button type="button" data-o="${k}" aria-pressed="${k===orTab}">${l}</button>`).join("")}</div>
+  ${body}</section>`;
+  document.querySelectorAll("#orSeg button").forEach(b=>b.onclick=()=>{orTab=b.dataset.o;viewOrientation()});
   document.querySelectorAll("[data-nav]").forEach(c=>c.onchange=()=>{S.nav[c.dataset.nav]=c.checked;save();viewOrientation()});
+  document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{S.drills[b.dataset.dr]=(S.drills[b.dataset.dr]||0)+1;save();viewOrientation()});
+  if(orTab==="quiz") renderQuiz();
+  if(orTab!=="outils") return;
   const fr=(x,d=0)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d,minimumFractionDigits:d});
   const calc=()=>{
     const cm=num(document.getElementById("sc-cm").value,0), sc=+document.getElementById("sc-sc").value;
@@ -1029,6 +1400,12 @@ function viewSuivi(){
   const tests=[...S.tests].sort((a,b)=>a.d<b.d?-1:1);
   app.innerHTML=`<section class="view">
   <div><p class="eyebrow">Ce qui se mesure progresse</p><h2>Suivi</h2></div>
+  <div class="cols even">
+    <div class="card"><h3>Standards visés</h3><p class="muted" style="font-size:.86rem;margin-bottom:10px">Repères de préparation pour les sélections les plus dures. Ce ne sont pas des barèmes officiels : si tu les tiens, la plupart des tests passent.</p>
+      <div class="tbl-wrap"><table class="std"><thead><tr><th>Épreuve</th><th>Départ</th><th>Dernier test</th><th>Cible</th></tr></thead><tbody>${STANDARDS.map(x=>{const lt=x.tf?[...tests].reverse().find(t=>t[x.tf]):null;return `<tr><td>${x.l}</td><td class="num">${x.cur}</td><td class="num">${lt?esc(lt[x.tf]):"—"}</td><td class="num"><b>${x.target}</b></td></tr>`}).join("")}</tbody></table></div></div>
+    <div class="card"><h3>Point de départ</h3><p class="muted" style="font-size:.86rem;margin-bottom:10px">Relevé dans ton Strava le ${BASELINE.date}, plus tes réponses. Demande-moi une relecture de ton Strava quand tu veux recalibrer.</p>
+      <div class="tbl-wrap"><table><tbody>${BASELINE.lines.map(([a,b])=>`<tr><td><b>${a}</b></td><td style="white-space:normal">${b}</td></tr>`).join("")}</tbody></table></div></div>
+  </div>
   <div class="cols">
     <div class="stack">
       <div class="card chart"><div class="row between"><h3 style="margin:0">Poids</h3><span class="mono muted" style="font-size:.8rem">orange = moyenne glissante 14 j</span></div>${lineChart(pts,{fmt:v=>fr1(v)})}
@@ -1067,15 +1444,18 @@ function viewProfil(){
     <div class="stack">
       <div class="card"><h3>Toi aujourd’hui</h3>
         <form id="pForm" style="display:grid;gap:14px">
-          <div class="grid-f">${f("height","Taille (cm)")}${f("weight","Poids (kg)")}${f("bf","Masse grasse (%)")}${f("goalW","Poids visé (kg)")}${f("age","Âge")}${f("restHR","FC repos (bpm)")}</div>
+          <div class="grid-f">${f("height","Taille (cm)")}${f("weight","Poids (kg)")}${f("bf","Masse grasse (%)")}${f("goalW","Poids visé (kg)")}${f("age","Âge")}${f("fcmax","FC max (bpm)")}${f("restHR","FC repos (bpm)")}</div>
+          <div class="grid-f">${f("maxPull","Tractions max")}${f("maxDips","Dips max")}${f("maxPush","Pompes max")}${f("decl","Déclinaison (° Est)")}</div>
           <hr class="rule">
           <div class="grid-f">${f("start","Début du programme","date")}${f("selDate","Date de sélection","date")}${f("weeks","Durée si pas de date (sem.)")}
-            <label class="f"><span>Jours / semaine</span><select id="p-days"><option value="6" ${+p.days!==5?"selected":""}>6 jours</option><option value="5" ${+p.days===5?"selected":""}>5 jours</option></select></label></div>
+            <label class="f"><span>Jours / semaine</span><select id="p-days"><option value="6" ${+p.days!==5?"selected":""}>6 jours</option><option value="5" ${+p.days===5?"selected":""}>5 jours</option></select></label>
+            <label class="f"><span>Natation</span><select id="p-swim"><option value="1" ${p.swim!==false?"selected":""}>Oui, 1×/semaine</option><option value="0" ${p.swim===false?"selected":""}>Non</option></select></label>
+            <label class="f"><span>Accès salle</span><select id="p-gym"><option value="0" ${!p.gym?"selected":""}>Pas encore</option><option value="1" ${p.gym?"selected":""}>Oui</option></select></label></div>
           <hr class="rule">
           <div class="grid-f">${f("runKm","Course actuelle (km/sem.)")}${f("runPeak","Pic de course visé (km/sem.)")}${f("ruckKg","Charge de sélection (kg)")}${f("ruckKm","Plus longue marche (km)")}${f("pace100","Doubles pas / 100 m")}</div>
           <div class="row"><button class="btn sig" type="submit">Recalculer le programme</button><span class="toast" id="pMsg"></span></div>
         </form>
-        <p class="muted" style="font-size:.84rem;margin-top:10px">Avec une date de sélection, la durée se cale dessus (20 à 60 semaines). La charge et la distance de marche de ta sélection fixent la fin de la phase Spécifique : par défaut 20 kg et 30 km.</p>
+        <p class="muted" style="font-size:.84rem;margin-top:10px">Avec une date de sélection, la durée se cale dessus (20 à 60 semaines). Réglé pour les sélections les plus dures : marche lestée jusqu’à 25 kg et 40 km, pic de course à 55 km/semaine, départ à 10 km/semaine parce que tu n’as pas couru depuis le 11 octobre.</p>
       </div>
     </div>
     <div class="stack">
@@ -1088,9 +1468,10 @@ function viewProfil(){
   <p class="foot">Tenir ne remplace pas un avis médical. Une visite chez le médecin du sport avant de commencer (cœur, os, antécédents) est vivement conseillée.</p>
   </section>`;
   document.getElementById("pForm").onsubmit=e=>{e.preventDefault();
-    ["height","weight","bf","goalW","age","restHR","weeks","runKm","runPeak","ruckKg","ruckKm","pace100"].forEach(k=>{const v=document.getElementById("p-"+k).value;p[k]=v===""?"":num(v,p[k]);});
+    ["height","weight","bf","goalW","age","fcmax","restHR","maxPull","maxDips","maxPush","decl","weeks","runKm","runPeak","ruckKg","ruckKm","pace100"].forEach(k=>{const v=document.getElementById("p-"+k).value;p[k]=v===""?"":num(v,p[k]);});
     ["start","selDate"].forEach(k=>p[k]=document.getElementById("p-"+k).value||(k==="start"?iso(mondayOf(TODAY)):""));
     p.days=+document.getElementById("p-days").value;
+    p.swim=document.getElementById("p-swim").value==="1";p.gym=document.getElementById("p-gym").value==="1";
     save();plan=buildPlan(p);viewWeek=null;heroStats();
     document.getElementById("pMsg").textContent="Programme recalculé · "+plan.N+" semaines";};
   document.querySelectorAll("[data-q]").forEach(t=>t.addEventListener("input",()=>{S.answers[t.dataset.q]=t.value;save()}));

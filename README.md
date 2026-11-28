@@ -6,12 +6,12 @@ Une appli web (en français) pour préparer une grosse sélection physique sur 8
 
 ## Ce qu'elle fait
 
-- **Aujourd'hui** : la séance du jour avec son échauffement express, un check-in du matin (sommeil, énergie, courbatures, stress, douleur, FC de repos) qui donne un feu vert, orange ou rouge, et un journal (durée, km, RPE). Le ratio de charge aigu/chronique est calculé à partir du journal.
+- **Aujourd'hui** : la séance du jour (la semaine se réorganise autour des gardes de 24 h) avec son échauffement express, un check-in du matin (sommeil, énergie, courbatures, stress, douleur, FC de repos) qui donne un feu vert, orange ou rouge, et un journal (durée, km, RPE). Le ratio de charge aigu/chronique est calculé à partir du journal.
 - **Programme** : 5 phases (Fondations, Base, Construction, Spécifique, Affûtage), un cycle 3+1, des tests au départ et à la fin de chaque phase. Le volume de course monte de 10 % par semaine au maximum. Pour la marche lestée, la distance ou la charge augmente, jamais les deux la même semaine.
 - **Force** : séances A et B construites pour le matériel disponible (barre de traction, dips, banc 30/60/90°, 2 gilets de 10 kg, 2 haltères de 12,5 kg, élastiques de 30 et 45 kg), et une bibliothèque de 21 exercices avec consignes, échelle de progression et dosage par phase.
 - **Course & marche** : zones, types de séances, technique de marche lestée, chaussures.
 - **Prévention** : 8 règles de charge, routine préhab de 12 min, soin des pieds, signes qui doivent faire consulter.
-- **Orientation** : 12 modules progressifs (carte IGN, relief, boussole, double pas, UTM/MGRS, techniques, nuit, navigation sous fatigue) et des calculateurs (échelle, double pas, azimut et déclinaison, temps de marche).
+- **Orientation** : un entraînement par quiz générés à l'infini (relief, pente, azimut à l'œil, coordonnées, calculs), 30 exercices terrain classés par contexte (carte, ville, montagne, nuit, fatigue, binôme), 12 modules de cours et des calculateurs.
 - **Nutrition** : calories et macros estimées à partir de la masse maigre, méthode de la main, ravitaillement à l'effort.
 - **Suivi** : courbe de poids (moyenne sur 14 jours), tests, charge par semaine, sauvegarde et restauration.
 - **Profil** : toutes les données qui recalculent le programme, et les questions à régler.
