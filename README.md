@@ -1,36 +1,29 @@
-# Coach HDV
+# Tenir
 
-Une appli web (en français) pour progresser plus vite à Clash of Clans.
+Une appli web (en français) pour préparer une grosse sélection physique sur 8 à 12 mois : endurance, marche lestée, force au poids du corps lesté, prévention des blessures, cartographie et orientation, nutrition.
 
 **Ouvrir l'appli : https://harry3-cmyk.github.io/coach-hdv/**
 
 ## Ce qu'elle fait
 
-- **Mon plan** : un score « prêt à monter » sur 100 et un verdict clair (« Reste à l'HDV 16 », « Presque prêt », « Monte en HDV 17 »), ce qui te bloque, tes 3 prochaines actions.
-- **Mes screens** : envoie des captures de ton village (Hall des héros, village dézoomé, laboratoire). Claude lit ton HDV, tes héros, ton labo et tes défenses, te dit si tu peux monter d'HDV et remplit ton village en un clic.
-- **Mon village** : le questionnaire (HDV, objectif, héros, labo, bâtiments d'attaque, défenses, pièges, murs), avec import possible depuis l'export du jeu.
-- **Améliorations** : l'ordre complet de ce qu'il faut améliorer, ce que fait chaque ouvrier, la recherche du labo, et un plan spécial Hammer Jam.
-- **Compos & stratégies** : 23 armées de l'HDV7 à l'HDV18, avec l'armée, les sorts, les héros, le plan d'attaque étape par étape et les étoiles que tu peux viser selon ton niveau.
-- **Événements** : le calendrier de novembre 2026 (Hammer Jam, LDC, Chasse au trésor, Jeux de clan, HDV19 attendu).
-
-## Analyse de screens
-
-Sur cette version GitHub, l'analyse passe par l'API d'Anthropic avec **ta propre clé API** :
-
-1. Crée un compte sur [console.anthropic.com](https://console.anthropic.com) et ajoute un peu de crédit.
-2. Crée une clé dans « API keys ».
-3. Colle-la dans l'onglet « Mes screens ».
-
-Compte environ 5 à 15 centimes par analyse. La clé reste dans ton navigateur et n'est envoyée qu'à l'API d'Anthropic.
+- **Aujourd'hui** : la séance du jour avec son échauffement express, un check-in du matin (sommeil, énergie, courbatures, stress, douleur, FC de repos) qui donne un feu vert, orange ou rouge, et un journal (durée, km, RPE). Le ratio de charge aigu/chronique est calculé à partir du journal.
+- **Programme** : 5 phases (Fondations, Base, Construction, Spécifique, Affûtage), un cycle 3+1, des tests au départ et à la fin de chaque phase. Le volume de course monte de 10 % par semaine au maximum. Pour la marche lestée, la distance ou la charge augmente, jamais les deux la même semaine.
+- **Force** : séances A et B construites pour le matériel disponible (barre de traction, dips, banc 30/60/90°, 2 gilets de 10 kg, 2 haltères de 12,5 kg, élastiques de 30 et 45 kg), et une bibliothèque de 21 exercices avec consignes, échelle de progression et dosage par phase.
+- **Course & marche** : zones, types de séances, technique de marche lestée, chaussures.
+- **Prévention** : 8 règles de charge, routine préhab de 12 min, soin des pieds, signes qui doivent faire consulter.
+- **Orientation** : 12 modules progressifs (carte IGN, relief, boussole, double pas, UTM/MGRS, techniques, nuit, navigation sous fatigue) et des calculateurs (échelle, double pas, azimut et déclinaison, temps de marche).
+- **Nutrition** : calories et macros estimées à partir de la masse maigre, méthode de la main, ravitaillement à l'effort.
+- **Suivi** : courbe de poids (moyenne sur 14 jours), tests, charge par semaine, sauvegarde et restauration.
+- **Profil** : toutes les données qui recalculent le programme, et les questions à régler.
 
 ## Tes données
 
-Tout est enregistré dans ton navigateur (localStorage) : rien n'est envoyé ailleurs, sauf les captures que tu choisis d'analyser.
+Tout est enregistré dans ton navigateur (localStorage) : rien n'est envoyé ailleurs. Utilise **Suivi › Sauvegarde** pour copier tes données et les restaurer sur un autre appareil.
 
-## Mettre à jour
+## Modifier
 
-Tout tient dans `index.html` : HTML, CSS et JavaScript, sans étape de build. Les niveaux max, les compos et les dates d'événements sont en haut du script (`CAPS`, `TH`, `COMPOS`, `EVENTS`).
+Tout tient dans `index.html` : HTML, CSS et JavaScript, sans étape de build. Les exercices (`EX`), les phases (`PHASES`), les modules d'orientation (`NAV`) et le moteur du programme (`buildPlan`, `sessionFor`) sont en haut du script.
 
 ---
 
-Application non officielle, sans lien avec Supercell. Infos à jour au 3 novembre 2026.
+Ne remplace pas un avis médical : une visite chez un médecin du sport avant de commencer est conseillée.
