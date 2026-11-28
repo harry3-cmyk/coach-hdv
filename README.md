@@ -16,6 +16,13 @@ Une appli web (en français) pour préparer une grosse sélection physique sur 8
 - **Suivi** : courbe de poids (moyenne sur 14 jours), tests, charge par semaine, sauvegarde et restauration.
 - **Profil** : toutes les données qui recalculent le programme, et les questions à régler.
 
+## L'installer sur ton téléphone
+
+1. Ouvre **https://harry3-cmyk.github.io/coach-hdv/** sur ton téléphone.
+2. **iPhone (Safari)** : bouton Partager, puis « Sur l'écran d'accueil ».
+   **Android (Chrome)** : bouton « Installer Tenir » dans l'appli, ou menu ⋮ puis « Installer l'application ».
+3. Tenir s'ouvre alors en plein écran depuis son icône et marche hors ligne (service worker).
+
 ## Tes données
 
 Tout est enregistré dans ton navigateur (localStorage) : rien n'est envoyé ailleurs. Utilise **Suivi › Sauvegarde** pour copier tes données et les restaurer sur un autre appareil.

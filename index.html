@@ -6,7 +6,13 @@
 <title>Tenir</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Prépa sélection sur 8 à 12 mois : endurance, marche lestée, force au poids du corps lesté, prévention des blessures, orientation et nutrition.">
-<meta name="theme-color" content="#1A2116">
+<meta name="theme-color" content="#141A10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tenir">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A2116'/%3E%3Cpath d='M4 22c5-6 9-9 12-9s7 3 12 9' fill='none' stroke='%23FF7A3D' stroke-width='2.4'/%3E%3Cpath d='M8 26c4-4 6-6 8-6s4 2 8 6' fill='none' stroke='%23A9BE7B' stroke-width='1.6'/%3E%3Cpath d='M16 5l3 6h-6z' fill='%23E9ECE2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -808,6 +814,30 @@ function sessionHTML(s,opts={}){
   ${s.blocks.map(b=>`<div class="block"><h4>${esc(b.h)}</h4>${itemsHTML(b.items)}</div>`).join("")}`;
 }
 
+/* ---------- Application installable ---------- */
+let installEvt=null;
+const isStandalone=()=>(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+const canInstall=()=>/^https?:$/.test(location.protocol)&&window.top===window.self&&!isStandalone();
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(!location.hash||location.hash==="#jour")viewJour();});
+window.addEventListener("appinstalled",()=>{installEvt=null;S.hideInstall=true;save();});
+if("serviceWorker" in navigator&&canInstall()) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist&&/^https?:$/.test(location.protocol)) navigator.storage.persist().catch(()=>{});
+function installCard(){
+  if(!canInstall()||S.hideInstall) return "";
+  const ua=navigator.userAgent||"", ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+  const how=installEvt?`<button class="btn sig" type="button" id="instBtn">Installer Tenir</button>`
+    :ios?`<p style="font-size:.92rem">Dans <b>Safari</b> : touche le bouton <b>Partager</b> (carré avec une flèche vers le haut), puis <b>« Sur l’écran d’accueil »</b>.</p>`
+    :`<p style="font-size:.92rem">Menu <b>⋮</b> du navigateur, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</p>`;
+  return `<div class="card raised" style="border-color:var(--signal)"><div class="row between"><h3 style="margin:0">Mets Tenir sur ton écran d’accueil</h3><button class="btn ghost small" type="button" id="instHide">Plus tard</button></div>
+    <p class="muted" style="font-size:.88rem;margin:8px 0 10px">Une icône comme une vraie appli, en plein écran, et ça marche hors ligne, même en montagne sans réseau. Tes données sont mieux protégées une fois l’appli installée.</p>${how}</div>`;
+}
+function bindInstall(){
+  const b=document.getElementById("instBtn");
+  if(b) b.onclick=()=>{installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;viewJour();});};
+  const h=document.getElementById("instHide");
+  if(h) h.onclick=()=>{S.hideInstall=true;save();viewJour();};
+}
+
 /* ---------- Aujourd’hui ---------- */
 function viewJour(){
   const loc=where();
@@ -827,7 +857,7 @@ function viewJour(){
     const past=di<today;
     return `<div class="day ${di===today?"today":""}"><span class="d">${d} ${parse(di).getDate()}</span><span class="t"><i class="kind k-${ss.kind}"></i>${esc(ss.title)}<small>${ss.km?ss.km+" km · ":""}${ss.min?"≈ "+ss.min+" min":""}${ss.moved?" · déplacée":""}</small></span><button type="button" class="gbtn" data-g="${di}" aria-pressed="${!!S.gardes[di]}" title="Garde de 24 h ce jour">G</button><span class="dot ${l&&l.done?"done":past&&!["rest","garde"].includes(ss.kind)?"miss":""}" title="${l&&l.done?"Fait":"À faire"}"></span></div>`;
   }).join("")+(sched.dropped&&sched.dropped.length?`<p class="adapt" style="margin-top:10px;font-size:.86rem">Sautée${sched.dropped.length>1?"s":""} cette semaine : ${sched.dropped.map(x=>esc(x.title)).join(", ")}. Ne la rattrape pas : on ne court pas après le plan.</p>`:"");
-  app.innerHTML=`<section class="view">
+  app.innerHTML=`<section class="view">${installCard()}
   <div class="row between"><div><p class="eyebrow">${DAYS_L[(TODAY.getDay()+6)%7]} ${TODAY.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} · Semaine ${wIdx+1} · ${PHASES[w.ph].name}</p><h2>${loc.before?"Le programme démarre dans "+(-loc.diff)+" jour"+(-loc.diff>1?"s":""):loc.after?"Programme terminé":"Séance du jour"}</h2></div>
   <div class="row">${w.test?'<span class="chip sig">Semaine de tests</span>':""}${w.deload?'<span class="chip warn">Semaine allégée</span>':""}</div></div>
   <div class="cols">
@@ -871,6 +901,7 @@ function viewJour(){
     o.hr=document.getElementById("ci-hr").value;o.hrv=document.getElementById("ci-hrv").value;o.bone=document.getElementById("ci-bone").checked;
     S.checkins[today]=o;save();viewJour();});
   bindGardes(viewJour);
+  bindInstall();
   const lf=document.getElementById("logForm");
   if(lf) lf.addEventListener("submit",e=>{e.preventDefault();
     S.logs[today]={done:true,min:document.getElementById("lg-min").value,km:document.getElementById("lg-km").value,rpe:document.getElementById("lg-rpe").value||6,note:document.getElementById("lg-note").value,kind:s.kind,title:s.title};
@@ -1422,7 +1453,7 @@ function viewSuivi(){
         ${tests.length?`<div class="tbl-wrap"><table><thead><tr><th>Date</th>${TEST_FIELDS.map(f=>`<th class="num">${f[1]}</th>`).join("")}</tr></thead><tbody>${tests.map(t=>`<tr><td>${fmtDate(t.d)}</td>${TEST_FIELDS.map(f=>`<td class="num">${esc(t[f[0]]||"—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<p class="adapt" style="font-size:.9rem">Aucun test enregistré. Fais tes tests de départ cette semaine : c’est ta référence pour les 10 mois.</p>`}
         <form id="tForm" class="grid-f" style="margin-top:12px"><label class="f"><span>Date</span><input id="t-d" type="date" value="${iso(TODAY)}"></label>${TEST_FIELDS.map(f=>`<label class="f"><span>${f[1]}</span><input id="t-${f[0]}" type="text" inputmode="decimal"></label>`).join("")}<div class="row" style="align-self:end"><button class="btn" type="submit">Enregistrer</button></div></form>
       </div>
-      <div class="card"><h3>Sauvegarde</h3><p class="muted" style="font-size:.86rem;margin-bottom:10px">Tout reste dans ce navigateur. Copie la sauvegarde de temps en temps (dans tes notes, par mail à toi-même), et colle-la ici pour restaurer sur un autre appareil.</p>
+      <div class="card"><h3>Sauvegarde</h3><p class="muted" style="font-size:.86rem;margin-bottom:10px">Tout reste sur cet appareil (rien n’est envoyé nulle part). Un autre téléphone ou un autre navigateur repart de zéro. Sur iPhone, l’appli installée sur l’écran d’accueil a sa propre mémoire, séparée de Safari : installe-la avant de commencer à noter tes séances, ou transfère tes données avec la sauvegarde. Copie la sauvegarde de temps en temps (dans tes notes, par mail à toi-même), et colle-la ici pour restaurer sur un autre appareil.</p>
         <textarea id="bk" spellcheck="false" style="font-family:var(--f-mono);font-size:.75rem"></textarea>
         <div class="row" style="margin-top:8px"><button class="btn ghost small" id="bkCopy" type="button">Copier la sauvegarde</button><button class="btn ghost small" id="bkLoad" type="button">Restaurer depuis le texte collé</button><span class="toast" id="bkMsg"></span></div></div>
     </div>
