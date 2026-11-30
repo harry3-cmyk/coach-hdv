@@ -710,7 +710,7 @@ function sessionFor(plan,wIdx,day){
 
 /* ---------- Gardes de 24 h et point de la semaine : la semaine se réorganise ---------- */
 const PRIO=[5,1,0,6,3,2]; // marche lestée, qualité, force A, sortie longue, force B, mercredi
-const ST_L={libre:"Libre",garde_ok:"Garde, je peux m’entraîner",garde_non:"Garde, pas d’entraînement",off:"Indisponible"};
+const ST_L={libre:"Libre",garde_ok:"Garde, muscu possible (pas de course)",garde_non:"Garde, pas d’entraînement",off:"Indisponible"};
 const SLOT_L={matin:"Matin",midi:"Midi",soir:"Soir"};
 const wpFor=d=>(S.weekPlans||{})[iso(mondayOf(d))]||null;
 function dayStatus(d){
@@ -724,12 +724,18 @@ function gardeSession(){
     {h:"Si tu as un moment calme",items:[{n:"Pompes « graissage » : 4–6 séries à 50 % de ton max, étalées sur la garde, jamais à l’échec"},{n:"Préhab sans matériel : tibias contre un mur, mollets sur une marche, McGill big 3"},{n:"Orientation : relis le module de la semaine, 10 questions du quiz"}]},
     {h:"Priorité",items:[{n:"Manger à heures fixes, boire, dormir dès que tu peux, même 20 min"}]}],warm:null};
 }
-function gardeTrainSession(w){
-  const km=Math.max(4,Math.round(w.runKm*0.2)), cap=z2cap();
-  return {kind:"run",title:"Garde · footing Z2 + préhab",km,min:Math.round(km*6.3)+15,garde:true,blocks:[
-    {h:"Pendant la garde, si tu peux sortir",items:[{n:km+" km ou 30–40 min en Z2"+(cap?" (FC < "+cap+")":"")+", à proximité, interruptible à tout moment"},{n:"Pas de sortie possible : tapis ou vélo en Z2, même durée"},{n:"Rien d’intense ni de long : tu peux être appelé, et la nuit sera courte"}]},
+function asGarde(s,moved){ // séance de force faite pendant une garde : pas de footing, interruptible
+  const blocks=s.blocks.filter(b=>!/^Footing/.test(b.h));
+  const runMin=s.km?Math.round(s.km*6.3):0;
+  return Object.assign({},s,{title:"Garde · "+s.title.replace(/ \+ footing$/,""),garde:true,km:0,min:Math.max(30,s.min-runMin),moved:moved||s.moved,
+    blocks:[{h:"Format garde",items:[{n:"Séries courtes et repos actifs : si tu es appelé, tu reprends où tu en étais, ou tu t’arrêtes là"},{n:"Jambes : charge −20 % et jamais à l’échec, tu dois rester opérationnel pour une intervention"}]},...blocks]});
+}
+function gardeCircuit(w){
+  const lest=w.ph>=2?" (gilet 10 kg si ça passe facilement)":"";
+  return {kind:"force",title:"Garde · circuit force + préhab",min:40,garde:true,blocks:[
+    {h:"Circuit · 4 à 5 tours, à ton rythme",items:[{n:"Tractions strictes",rx:"5–6"+lest},{n:"Dips",rx:"10–12"},{n:"Pompes",rx:"15–20"},{n:"Relevés de jambes suspendu",rx:"8–10"},{n:"Roue abdominale",rx:"8"}]},
     {h:"Préhab · 12 min",items:PREHAB.map(id=>({n:EX[id].name,rx:EX[id].rx[w.ph],id}))},
-    {h:"Si tu as encore un moment",items:[{n:"Pompes « graissage » : 4 séries à 50 % de ton max, étalées"}]}],warm:"run"};
+    {h:"Pendant la garde",items:[{n:"Pas de course. Appelé en intervention : tu t’arrêtes là, c’est déjà gagné"},{n:"Le reste de la garde : pompes « graissage », 4 séries à 50 % de ton max"}]}],warm:"force"};
 }
 function offSession(){
   return {kind:"rest",title:"Indisponible",min:0,blocks:[{h:"Pas d’entraînement prévu",items:[{n:"Si tu as 10 minutes : préhab sans matériel ou une série de pompes"}]}],warm:null};
@@ -750,24 +756,38 @@ function weekSchedule(plan,wIdx){
   let out, dropped=[];
   if(!g.some(Boolean)&&!post.some(Boolean)&&!off.some(Boolean)) out=base.slice();
   else{
-    out=Array(7).fill(null); const pending=[];
-    st.forEach((x,k)=>{if(x==="garde_ok")out[k]=gardeTrainSession(w);else if(x==="garde_non")out[k]=gardeSession();else if(x==="off")out[k]=offSession();});
+    out=Array(7).fill(null); const pending=[], gOk=st.map(x=>x==="garde_ok");
+    st.forEach((x,k)=>{if(x==="garde_non")out[k]=gardeSession();else if(x==="off")out[k]=offSession();});
     const order=[...PRIO].sort((a,b)=>(base[b].kind==="test")-(base[a].kind==="test"));
-    order.forEach(k=>{if(!out[k]&&!post[k])out[k]=base[k];else pending.push(base[k]);});
-    const covered=st.includes("garde_ok");
+    order.forEach(k=>{
+      if(gOk[k]){if(base[k].kind==="force")out[k]=asGarde(base[k]);else pending.push(base[k]);return;}
+      if(!out[k]&&!post[k])out[k]=base[k];else pending.push(base[k]);
+    });
     pending.forEach(s=>{
       if(s.kind==="rest") return;
       let best=-1,bd=9;
-      for(let k=0;k<7;k++){if(!out[k]&&!post[k]&&Math.abs(k-s.orig)<bd){best=k;bd=Math.abs(k-s.orig);}}
+      if(s.kind==="force") for(let k=0;k<7;k++){if(gOk[k]&&!out[k]&&Math.abs(k-s.orig)<bd){best=k;bd=Math.abs(k-s.orig);}}
+      if(best>=0){out[best]=asGarde(s,DAYS_L[s.orig]);return;}
+      for(let k=0;k<7;k++){if(!out[k]&&!post[k]&&!gOk[k]&&Math.abs(k-s.orig)<bd){best=k;bd=Math.abs(k-s.orig);}}
       if(best<0&&s.kind==="test"){ // un test passe devant une séance ordinaire
         const rank=k=>{const o=out[k];if(!o||o.kind==="test"||o.kind==="garde"||o.kind==="rest"||o.garde||post[k]||st[k]!=="libre")return -1;return PRIO.indexOf(o.orig);};
         let worst=-1,wr=-1; for(let k=0;k<7;k++){const r=rank(k);if(r>wr){wr=r;worst=k;}}
         if(worst>=0){dropped.push(out[worst]);best=worst;}
       }
       if(best>=0) out[best]=Object.assign({},s,{moved:DAYS_L[s.orig]});
-      else if(!(covered&&s.orig===2)) dropped.push(s);
+      else dropped.push(s);
     });
-    for(let k=0;k<7;k++) if(!out[k]) out[k]=post[k]?postGardeSession(w):base[4];
+    // une garde avec muscu possible récupère la séance de force la plus proche : le jour libéré revient à la course ou au repos
+    for(let k=0;k<7;k++){
+      if(!gOk[k]||out[k]) continue;
+      let j=-1,bd=9;
+      for(let i=0;i<7;i++){const o=out[i];if(o&&o.kind==="force"&&!o.garde&&st[i]==="libre"&&Math.abs(i-k)<bd){j=i;bd=Math.abs(i-k);}}
+      if(j<0) continue;
+      out[k]=asGarde(out[j],DAYS_L[out[j].orig]);out[j]=null;
+      const r=dropped.findIndex(x=>x.kind!=="force"&&!post[j]);
+      if(r>=0){const x=dropped.splice(r,1)[0];out[j]=Object.assign({},x,{moved:x.orig!==j?DAYS_L[x.orig]:undefined});}
+    }
+    for(let k=0;k<7;k++) if(!out[k]) out[k]=gOk[k]?gardeCircuit(w):post[k]?postGardeSession(w):base[4];
   }
   out=out.map((s,k)=>{
     const dd=wp&&wp.days&&wp.days[k]||{};
@@ -1141,7 +1161,7 @@ function weekStats(wIdx){
   if(wIdx<0) return null;
   const ws=addDays(mondayOf(parse(S.profile.start)),wIdx*7), sch=weekSchedule(plan,wIdx);
   let planned=0,done=0,km=0,load=0;
-  sch.forEach((s,k)=>{const d=iso(addDays(ws,k)),l=S.logs[d];if(!["rest","garde"].includes(s.kind)&&!s.garde)planned++;if(l&&l.done){done++;km+=num(l.km,0);load+=num(l.rpe,0)*num(l.min,0);}});
+  sch.forEach((s,k)=>{const d=iso(addDays(ws,k)),l=S.logs[d];if(!["rest","garde"].includes(s.kind))planned++;if(l&&l.done){done++;km+=num(l.km,0);load+=num(l.rpe,0)*num(l.min,0);}});
   const days=DAYS.map((_,k)=>{const d=iso(addDays(ws,k));return {d,ci:S.checkins[d]||null}});
   const sc=avgOf(days,"score"), red=days.filter(x=>{const v=verdict(x.ci,x.d);return v&&v.c==="bad"}).length;
   return {ws,planned,done,km:Math.round(km*10)/10,load:Math.round(load),score:sc?Math.round(sc.a):null,red};
@@ -1173,7 +1193,7 @@ function viewSemaine(){
     if(wp.adj&&wp.adj<1) msgs.push({c:"warn",t:"Volume de course et de marche lestée réduit de 15 % cette semaine"+(b.pain==="oui"?", et pas d’impact sur la zone douloureuse ("+esc(b.painWhere||"à préciser")+"). Si ça ne passe pas en 1 semaine, kiné.":" : tu as signalé une semaine trop dure ou une grosse fatigue.")});
     if(b.feel==="facile"&&num(b.fatigue,3)<=2) msgs.push({c:"ok",t:"Semaine facile : on ne rajoute rien. La progression est déjà prévue, et c’est la régularité sur 10 mois qui paie."});
     const ng=days.filter(x=>x.st==="garde_ok"||x.st==="garde_non").length;
-    if(ng) msgs.push({c:ng>=2?"warn":"ok",t:ng+" garde"+(ng>1?"s":"")+" cette semaine : le jour de garde reste léger, le lendemain devient récupération, et les séances clés passent en priorité."+(ng>=2?" Avec 2 gardes ou plus, la semaine suivante ne montera pas en volume.":"")});
+    if(ng) msgs.push({c:ng>=2?"warn":"ok",t:ng+" garde"+(ng>1?"s":"")+" cette semaine : pendant la garde, force et préhab seulement, jamais de course. Le lendemain devient récupération, et la course et la marche lestée passent sur tes jours libres."+(ng>=2?" Avec 2 gardes ou plus, la semaine suivante ne montera pas en volume.":"")});
     if(sch.dropped.length) msgs.push({c:"warn",t:"Sautée"+(sch.dropped.length>1?"s":"")+" faute de place : "+sch.dropped.map(x=>esc(x.title)).join(", ")+". On ne rattrape pas."});
     const sh=sch.filter(x=>x.short).length;
     if(sh) msgs.push({c:"ok",t:sh+" séance"+(sh>1?"s":"")+" raccourcie"+(sh>1?"s":"")+" pour tenir dans ton temps dispo : le bloc principal d’abord, le reste saute."});
@@ -1203,7 +1223,7 @@ function viewSemaine(){
     </div>
     <div class="stack">
       <div class="card"><h3>2 · Ta semaine ${t+1}, jour par jour</h3>
-        <p class="muted" style="font-size:.88rem;margin-bottom:10px">Pour chaque jour : libre ou garde (et si tu peux t’entraîner pendant), le créneau, et le temps que tu as. Le matin est proposé par défaut.</p>
+        <p class="muted" style="font-size:.88rem;margin-bottom:10px">Pour chaque jour : libre ou garde, le créneau, et le temps que tu as. Le matin est proposé par défaut. En garde avec muscu possible, une séance de force y est placée (ou un circuit tractions, dips, pompes, abdos), jamais de course.</p>
         <div style="display:grid;gap:12px">${days.map((x,k)=>`<div style="display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)">
           <b class="mono" style="font-size:.82rem">${DAYS_L[k]} ${x.d.getDate()} ${x.d.toLocaleDateString("fr-FR",{month:"short"})}</b>
           <div class="semrow">${sel("sd-st-"+k,Object.entries(ST_L),x.st)}${sel("sd-sl-"+k,Object.entries(SLOT_L),x.slot)}${sel("sd-du-"+k,durs,x.dur)}</div></div>`).join("")}</div>
