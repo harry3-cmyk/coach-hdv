@@ -744,12 +744,12 @@ function acwr(){
 }
 
 /* état de forme */
-function verdict(ci){
+function verdict(ci,d){
   if(!ci) return null;
   const pain=num(ci.pain,0), bone=!!ci.bone;
   const avg=(num(ci.sleep,3)+num(ci.energy,3)+(6-num(ci.sore,3))+(6-num(ci.stress,3)))/4;
   const hr=num(ci.hr,0), base=num(S.profile.restHR,0), hrv=ci.hrv||"";
-  const postG=isGarde(addDays(TODAY,-1));
+  const postG=isGarde(addDays(d?parse(d):TODAY,-1));
   if(bone) return {c:"bad",t:"Pas d’impact aujourd’hui",d:"Douleur osseuse précise : pas de course ni de marche lestée. Vélo, natation ou haut du corps seulement. Si elle est encore là dans 3 jours ou fait mal au toucher, consulte (suspicion de fracture de fatigue)."};
   if(pain>=4) return {c:"bad",t:"Repos actif",d:"Douleur à "+pain+"/10 : on n’entraîne pas par-dessus. 20–30 min de marche, mobilité, et on réévalue demain."};
   if(avg<2.5||(base&&hr&&hr>=base+8)||(hrv==="bas"&&avg<3)) return {c:"bad",t:"Repos actif",d:"Ton corps est dans le rouge (sommeil, fatigue ou FC de repos élevée). 30 min de marche facile et mobilité. Une séance ratée ne compte pas, une blessure si."};
@@ -814,6 +814,161 @@ function sessionHTML(s,opts={}){
   ${s.blocks.map(b=>`<div class="block"><h4>${esc(b.h)}</h4>${itemsHTML(b.items)}</div>`).join("")}`;
 }
 
+/* ---------- Check-in : historique et évolution ---------- */
+let ciDate=null, ciRange=30;
+const CI_METRICS=[
+  {k:"score",l:"Score de forme",min:0,max:100,better:"high",fmt:v=>Math.round(v)},
+  {k:"sleepH",l:"Heures de sommeil",min:4,max:10,better:"high",fmt:v=>fr1(v)+" h"},
+  {k:"sleep",l:"Qualité du sommeil",min:1,max:5,better:"high",fmt:v=>fr1(v)},
+  {k:"energy",l:"Énergie",min:1,max:5,better:"high",fmt:v=>fr1(v)},
+  {k:"sore",l:"Courbatures",min:1,max:5,better:"low",fmt:v=>fr1(v)},
+  {k:"stress",l:"Stress",min:1,max:5,better:"low",fmt:v=>fr1(v)},
+  {k:"pain",l:"Douleur",min:0,max:10,better:"low",fmt:v=>fr1(v)},
+  {k:"hr",l:"FC de repos",min:null,max:null,better:"low",fmt:v=>Math.round(v)+" bpm"}
+];
+function ciScore(ci){
+  if(!ci) return null;
+  const avg=(num(ci.sleep,3)+num(ci.energy,3)+(6-num(ci.sore,3))+(6-num(ci.stress,3)))/4;
+  let sc=(avg-1)/4*100-num(ci.pain,0)*6-(ci.bone?20:0)-(ci.hrv==="bas"?10:ci.hrv==="desequilibre"?5:0);
+  return clamp(Math.round(sc),0,100);
+}
+function ciVal(ci,k){
+  if(!ci) return null;
+  if(k==="score") return ciScore(ci);
+  const v=num(ci[k],NaN);
+  if(k==="hr"||k==="sleepH") return v>0?v:null;
+  return isFinite(v)?v:null;
+}
+function ciDays(n){ // n derniers jours, du plus ancien au plus récent
+  const out=[];
+  for(let k=n-1;k>=0;k--){const d=iso(addDays(TODAY,-k));out.push({d,ci:S.checkins[d]||null});}
+  return out;
+}
+function ciAllDays(){
+  const keys=Object.keys(S.checkins).sort();
+  if(!keys.length) return ciDays(14);
+  const n=Math.max(14,Math.round((parse(iso(TODAY))-parse(keys[0]))/864e5)+1);
+  return ciDays(Math.min(n,730));
+}
+const vColor=c=>c==="ok"?"var(--good)":c==="warn"?"var(--warn)":c==="bad"?"var(--bad)":"var(--surface-2)";
+function ciStrip(n=14){
+  const days=ciDays(n), sz=18, gap=4, w=n*(sz+gap)-gap;
+  return `<svg viewBox="0 0 ${w} ${sz+16}" role="img" aria-label="Check-ins des ${n} derniers jours" style="width:100%;max-width:${w*1.4}px;height:auto;display:block">${days.map((x,i)=>{
+    const v=verdict(x.ci,x.d), today=x.d===iso(TODAY);
+    return `<rect x="${i*(sz+gap)}" y="0" width="${sz}" height="${sz}" rx="3" fill="${vColor(v&&v.c)}" ${today?'stroke="var(--ink)" stroke-width="1.5"':""}><title>${fmtDate(x.d)} · ${v?v.t:"pas de check-in"}</title></rect>${S.gardes[x.d]?`<circle cx="${i*(sz+gap)+sz/2}" cy="${sz/2}" r="2.6" fill="var(--paper)"/>`:""}${i%7===n%7?`<text x="${i*(sz+gap)+sz/2}" y="${sz+13}" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${parse(x.d).getDate()}</text>`:""}`;
+  }).join("")}</svg>`;
+}
+function trendChart(days,m,{h=96,w=300,showAvg=true}={}){
+  const pts=days.map((x,i)=>({i,d:x.d,v:ciVal(x.ci,m.k)})).filter(p=>p.v!=null);
+  if(!pts.length) return `<p class="muted" style="font-size:.84rem">Pas encore de donnée.</p>`;
+  let lo=m.min,hi=m.max;
+  if(lo==null){lo=Math.floor(Math.min(...pts.map(p=>p.v))-3);hi=Math.ceil(Math.max(...pts.map(p=>p.v))+3);}
+  const L=30,R=8,T=8,B=16, n=Math.max(1,days.length-1);
+  const X=i=>L+i/n*(w-L-R), Y=v=>T+(1-(v-lo)/((hi-lo)||1))*(h-T-B);
+  let line="",prev=null;
+  pts.forEach(p=>{line+=(prev!=null&&p.i-prev<=3?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1);prev=p.i;});
+  let avg="";
+  if(showAvg&&pts.length>=3){
+    let started=false;
+    days.forEach((x,i)=>{
+      const win=pts.filter(p=>p.i<=i&&p.i>i-7); if(win.length<2||!pts.some(p=>p.i<=i)){started=false;return;}
+      const a=win.reduce((s,p)=>s+p.v,0)/win.length;
+      avg+=(started?"L":"M")+X(i).toFixed(1)+" "+Y(a).toFixed(1);started=true;
+    });
+  }
+  const last=pts[pts.length-1];
+  const mid=(lo+hi)/2;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${m.l}" style="width:100%;height:auto;display:block">
+    ${[lo,mid,hi].map(t=>`<line x1="${L}" x2="${w-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L-5}" y="${Y(t)+3.5}" text-anchor="end" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${Number.isInteger(t)?t:fr1(t)}</text>`).join("")}
+    <path d="${line}" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-opacity=".75"/>
+    ${pts.map(p=>`<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.3" fill="var(--muted)"/>`).join("")}
+    ${avg?`<path d="${avg}" fill="none" stroke="var(--signal)" stroke-width="2.2" stroke-linejoin="round"/>`:""}
+    <circle cx="${X(last.i).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4" fill="var(--signal)"/>
+    <text x="${L}" y="${h-3}" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${fmtDate(days[0].d)}</text>
+    <text x="${w-R}" y="${h-3}" text-anchor="end" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${fmtDate(days[days.length-1].d)}</text>
+  </svg>`;
+}
+function ciHeatmap(days){
+  const first=mondayOf(parse(days[0].d)), last=parse(days[days.length-1].d);
+  const cols=Math.floor((last-first)/(7*864e5))+1, c=15, g=3, L=16, T=16;
+  const w=L+cols*(c+g), h=T+7*(c+g);
+  let out="", lastMonth=-1, lastLabel=-9;
+  for(let col=0;col<cols;col++){
+    const ws=addDays(first,col*7);
+    if(ws.getMonth()!==lastMonth&&col-lastLabel>=3){lastMonth=ws.getMonth();lastLabel=col;out+=`<text x="${L+col*(c+g)}" y="10" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${ws.toLocaleDateString("fr-FR",{month:"short"})}</text>`;}
+    for(let r=0;r<7;r++){
+      const d=addDays(ws,r), di=iso(d);
+      if(d>last||di<days[0].d) continue;
+      const v=verdict(S.checkins[di]||null,di);
+      out+=`<rect x="${L+col*(c+g)}" y="${T+r*(c+g)}" width="${c}" height="${c}" rx="2.5" fill="${vColor(v&&v.c)}"><title>${fmtDate(di)} · ${v?v.t+" · score "+ciScore(S.checkins[di]):"pas de check-in"}${S.gardes[di]?" · garde":""}</title></rect>${S.gardes[di]?`<circle cx="${L+col*(c+g)+c/2}" cy="${T+r*(c+g)+c/2}" r="2.4" fill="var(--paper)"/>`:""}`;
+    }
+  }
+  ["L","","M","","V","","D"].forEach((l,r)=>{if(l)out+=`<text x="0" y="${T+r*(c+g)+11}" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${l}</text>`;});
+  return `<div style="overflow-x:auto"><svg viewBox="0 0 ${w} ${h}" width="${w*1.3}" height="${h*1.3}" role="img" aria-label="Calendrier des check-ins" style="display:block;max-width:none">${out}</svg></div>`;
+}
+function avgOf(days,k){const v=days.map(x=>ciVal(x.ci,k)).filter(x=>x!=null);return v.length?{a:v.reduce((s,x)=>s+x,0)/v.length,n:v.length}:null}
+function ciInsights(){
+  const d14=ciDays(14), last7=d14.slice(7), prev7=d14.slice(0,7), out=[];
+  const s1=avgOf(last7,"score"), s0=avgOf(prev7,"score");
+  if(s1&&s0&&s1.n>=3&&s0.n>=3){
+    const dlt=s1.a-s0.a;
+    if(dlt>=8) out.push({c:"ok",t:`Ta forme remonte : ${Math.round(s1.a)} de score moyen sur 7 jours, +${Math.round(dlt)} par rapport à la semaine d’avant.`});
+    else if(dlt<=-8) out.push({c:"warn",t:`Ta forme baisse : ${Math.round(s1.a)} de score moyen sur 7 jours, ${Math.round(dlt)} par rapport à la semaine d’avant. Regarde ton sommeil, tes gardes et ta charge.`});
+  }
+  const sh=avgOf(last7,"sleepH");
+  if(sh&&sh.n>=3&&sh.a<7) out.push({c:"warn",t:`Tu dors en moyenne ${fr1(sh.a)} h sur les 7 derniers jours. Vise 7 h 30 : c’est le premier levier de récupération.`});
+  const sq=avgOf(last7,"sleep");
+  if(sq&&sq.n>=3&&sq.a<=2.5) out.push({c:"warn",t:"Sommeil noté mauvais plusieurs jours de suite : couche-toi 30 min plus tôt cette semaine, et pas d’écran la dernière demi-heure."});
+  const painDays=last7.filter(x=>x.ci&&num(x.ci.pain,0)>=2).length;
+  if(painDays>=3) out.push({c:"bad",t:`Douleur signalée ${painDays} jours sur 7. Si c’est toujours au même endroit, allège l’impact cette semaine et note où dans le journal.`});
+  let streak=0; for(let i=d14.length-1;i>=0;i--){const v=verdict(d14[i].ci,d14[i].d);if(!v)continue;if(v.c==="ok")break;streak++;}
+  if(streak>=3) out.push({c:"bad",t:`${streak} check-ins de suite en orange ou rouge. Passe la semaine en version allégée : −30 % partout.`});
+  const hrs=ciDays(60).map(x=>ciVal(x.ci,"hr")).filter(x=>x!=null);
+  if(hrs.length>=7){
+    const base=num(S.profile.restHR,0)||[...hrs].sort((a,b)=>a-b)[Math.floor(hrs.length/2)];
+    const r=hrs.slice(-3), ra=r.reduce((s,x)=>s+x,0)/r.length;
+    if(ra>=base+5) out.push({c:"warn",t:`FC de repos à ${Math.round(ra)} bpm en moyenne sur tes 3 derniers check-ins, contre ${Math.round(base)} d’habitude. Fatigue, début de maladie ou manque de sommeil : reste en Z2.`});
+  }
+  const d60=ciDays(60), post=d60.filter(x=>x.ci&&isGarde(addDays(parse(x.d),-1))), other=d60.filter(x=>x.ci&&!isGarde(addDays(parse(x.d),-1)));
+  if(post.length>=2&&other.length>=5){const a=avgOf(post,"score").a,b=avgOf(other,"score").a;out.push({c:a<b-10?"warn":"ok",t:`Lendemains de garde : score moyen ${Math.round(a)}, contre ${Math.round(b)} les autres jours.`});}
+  return out;
+}
+function ciSection(){
+  const days=ciRange==="all"?ciAllDays():ciDays(ciRange);
+  const done=days.filter(x=>x.ci).length;
+  const cnt={ok:0,warn:0,bad:0}; days.forEach(x=>{const v=verdict(x.ci,x.d);if(v)cnt[v.c]++;});
+  const s1=avgOf(ciDays(7),"score"), s0=avgOf(ciDays(14).slice(0,7),"score");
+  const dl=s1&&s0?Math.round(s1.a-s0.a):null;
+  const sh=avgOf(ciDays(7),"sleepH");
+  const ins=ciInsights();
+  const hist=Object.keys(S.checkins).sort().reverse().slice(0,60);
+  const hrvL={equilibre:"équilibrée",desequilibre:"déséquilibrée",bas:"basse"};
+  return `<div class="card raised" id="forme">
+    <div class="row between"><div><p class="eyebrow">Check-in du matin</p><h3 style="margin:2px 0 0">Forme au fil du temps</h3></div>
+      <div class="seg" id="ciR">${[[14,"14 j"],[30,"30 j"],[90,"90 j"],["all","Tout"]].map(([v,l])=>`<button type="button" data-r="${v}" aria-pressed="${String(v)===String(ciRange)}">${l}</button>`).join("")}</div></div>
+    ${done?`
+    <div class="kpis" style="margin-top:14px">
+      <div class="kpi"><b>${s1?Math.round(s1.a):"—"}${dl!=null?` <small style="font-size:.8rem;color:${dl>=0?"var(--good)":"var(--bad)"}">${dl>=0?"▲ +":"▼ "}${dl}</small>`:""}</b><span>score moyen 7 j (sur 100)</span></div>
+      <div class="kpi"><b>${sh?fr1(sh.a)+" h":"—"}</b><span>sommeil moyen 7 j</span></div>
+      <div class="kpi"><b><span style="color:var(--good)">${cnt.ok}</span> · <span style="color:var(--warn)">${cnt.warn}</span> · <span style="color:var(--bad)">${cnt.bad}</span></b><span>jours vert · orange · rouge</span></div>
+      <div class="kpi"><b>${done}/${days.length}</b><span>check-ins faits</span></div>
+    </div>
+    <div class="block"><h4>Score de forme · moyenne glissante 7 jours en orange</h4>${trendChart(days,CI_METRICS[0],{h:140,w:400})}</div>
+    <div class="block"><h4>Calendrier · un carré par jour, point blanc = garde</h4>${ciHeatmap(days)}</div>
+    ${ins.length?`<div class="block"><h4>Ce que je remarque</h4><div style="display:grid;gap:8px">${ins.map(x=>`<p class="adapt ${x.c}" style="font-size:.9rem">${x.t}</p>`).join("")}</div></div>`:`<div class="block"><h4>Ce que je remarque</h4><p class="muted" style="font-size:.9rem">Rien à signaler pour l’instant. Les tendances apparaissent après une semaine de check-ins.</p></div>`}
+    <div class="block"><h4>Détail par critère</h4><div class="ex-grid">${CI_METRICS.slice(1).map(m=>{const a=avgOf(ciDays(7),m.k);return `<div style="min-width:0"><div class="row between"><b style="font-size:.9rem">${m.l}</b><span class="mono muted" style="font-size:.78rem">${a?"7 j : "+m.fmt(a.a):""} · ${m.better==="high"?"↑ mieux":"↓ mieux"}</span></div>${trendChart(days,m)}</div>`}).join("")}</div></div>
+    <details class="warm"><summary>Historique (${hist.length} check-in${hist.length>1?"s":""})</summary>
+      <div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Date</th><th>Verdict</th><th class="num">Score</th><th class="num">Sommeil</th><th class="num">Heures</th><th class="num">Énergie</th><th class="num">Courb.</th><th class="num">Stress</th><th class="num">Douleur</th><th class="num">FC</th><th>VFC</th><th>Note</th><th></th></tr></thead><tbody>
+      ${hist.map(d=>{const c=S.checkins[d],v=verdict(c,d);return `<tr><td>${fmtDate(d)}${S.gardes[d]?' <span class="chip warn">G</span>':""}</td><td><span class="chip ${v.c==="ok"?"ok":v.c}">${v.t}</span></td><td class="num">${ciScore(c)}</td><td class="num">${c.sleep}</td><td class="num">${c.sleepH?fr1(num(c.sleepH,0)):"—"}</td><td class="num">${c.energy}</td><td class="num">${c.sore}</td><td class="num">${c.stress}</td><td class="num">${c.pain}${c.bone?" · os":""}</td><td class="num">${c.hr||"—"}</td><td>${hrvL[c.hrv]||"—"}</td><td style="white-space:normal;min-width:10em">${esc(c.note||"")}</td><td><button type="button" class="btn ghost small" data-edit="${d}">Modifier</button></td></tr>`}).join("")}
+      </tbody></table></div></details>`
+    :`<p class="adapt" style="margin-top:14px">Aucun check-in enregistré pour l’instant. Fais-le chaque matin dans Aujourd’hui (30 secondes) : ton score de forme, ton calendrier et tes courbes de sommeil, d’énergie, de douleur et de FC de repos apparaissent ici jour après jour.</p>`}
+  </div>`;
+}
+function bindCiSection(redraw){
+  document.querySelectorAll("#ciR button").forEach(b=>b.onclick=()=>{ciRange=b.dataset.r==="all"?"all":+b.dataset.r;redraw();});
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{ciDate=b.dataset.edit;location.hash="jour";});
+}
+
 /* ---------- Application installable ---------- */
 let installEvt=null;
 const isStandalone=()=>(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
@@ -846,8 +1001,11 @@ function viewJour(){
   const today=iso(TODAY);
   const sched=weekSchedule(plan,wIdx);
   const s=loc.before?sessionFor(plan,0,0):sched[day];
-  const ci=S.checkins[today]||null;
-  const v=verdict(ci);
+  if(ciDate&&ciDate>today) ciDate=null;
+  const cd=ciDate||today;
+  const ci=S.checkins[cd]||null;
+  const vToday=verdict(S.checkins[today]||null,today);
+  const v=verdict(ci,cd);
   const log=S.logs[today]||{};
   const ac=acwr();
   const st=(k,def)=>ci&&ci[k]!=null?ci[k]:def;
@@ -862,7 +1020,7 @@ function viewJour(){
   <div class="row">${w.test?'<span class="chip sig">Semaine de tests</span>':""}${w.deload?'<span class="chip warn">Semaine allégée</span>':""}</div></div>
   <div class="cols">
     <div class="stack">
-      <div class="card raised">${v&&v.c!=="ok"?`<div class="adapt ${v.c}" style="margin-bottom:12px"><b>${v.t}.</b> ${v.d}</div>`:""}${sessionHTML(s)}
+      <div class="card raised">${vToday&&vToday.c!=="ok"?`<div class="adapt ${vToday.c}" style="margin-bottom:12px"><b>${vToday.t}.</b> ${vToday.d}</div>`:""}${sessionHTML(s)}
         ${loc.before?"":`<div class="block"><h4>Journal</h4>
         <form id="logForm" class="grid-f">
           <label class="f"><span>Durée (min)</span><input id="lg-min" type="number" inputmode="numeric" min="0" value="${esc(log.min??s.min??"")}"></label>
@@ -875,16 +1033,19 @@ function viewJour(){
     </div>
     <div class="stack">
       <div class="card">
-        <h3>Check-in du matin</h3>
-        <p class="muted" style="margin-bottom:10px;font-size:.88rem">30 secondes, avant la séance. Il décide si tu y vas à fond, allégé, ou pas.</p>
+        <div class="row between"><h3 style="margin:0">Check-in du matin</h3><input id="ci-date" type="date" max="${today}" value="${cd}" style="width:auto" aria-label="Date du check-in"></div>
+        <p class="muted" style="margin:8px 0 10px;font-size:.88rem">${cd===today?"30 secondes, avant la séance. Il décide si tu y vas à fond, allégé, ou pas. Tout est gardé pour suivre ton évolution.":"Tu modifies le check-in du "+fmtDate(cd)+". <a href=\"#jour\" id=\"ciToday\">Revenir à aujourd’hui</a>"}</p>
         <form id="ciForm" class="ci">
           ${[["sleep","Sommeil",1,5,"1 nul · 5 excellent"],["energy","Énergie",1,5,""],["sore","Courbatures",1,5,"1 aucune · 5 partout"],["stress","Stress",1,5,""],["pain","Douleur",0,10,"0 aucune · 10 max"]].map(([k,l,a,b])=>`<div class="ci-row"><label for="ci-${k}">${l}</label><input id="ci-${k}" type="range" min="${a}" max="${b}" value="${st(k,k==="pain"?0:3)}"><b id="ci-${k}-v">${st(k,k==="pain"?0:3)}</b></div>`).join("")}
+          <div class="ci-row"><label for="ci-sleepH">Sommeil (h)</label><input id="ci-sleepH" type="number" inputmode="decimal" step="0.25" min="0" max="14" placeholder="ex. 7,5" value="${esc(st("sleepH",""))}"><span></span></div>
           <div class="ci-row"><label for="ci-hrv">VFC Garmin</label><select id="ci-hrv"><option value="">—</option>${[["equilibre","Équilibrée"],["desequilibre","Déséquilibrée"],["bas","Basse"]].map(([v2,l2])=>`<option value="${v2}" ${st("hrv","")===v2?"selected":""}>${l2}</option>`).join("")}</select><span></span></div>
           <div class="ci-row"><label for="ci-hr">FC repos</label><input id="ci-hr" type="number" inputmode="numeric" placeholder="${S.profile.restHR?"base "+S.profile.restHR:"optionnel"}" value="${esc(st("hr",""))}"><span></span></div>
           <label class="row" style="font-size:.9rem"><input id="ci-bone" type="checkbox" ${ci&&ci.bone?"checked":""}> Douleur osseuse précise (tibia, pied, hanche)</label>
-          <div class="row"><button class="btn" type="submit">Valider</button></div>
+          <label class="f"><span>Note (optionnel)</span><input id="ci-note" type="text" maxlength="140" placeholder="Garde agitée, mollet droit tendu…" value="${esc(st("note",""))}"></label>
+          <div class="row"><button class="btn" type="submit">${ci?"Mettre à jour":"Valider"}</button>${ci?'<span class="toast">Enregistré</span>':""}</div>
         </form>
-        ${v?`<div class="verdict ${v.c}" style="margin-top:12px"><span class="lamp"></span><div><b>${v.t}</b><br><span style="font-size:.9rem">${v.d}</span></div></div>`:""}
+        ${v?`<div class="verdict ${v.c}" style="margin-top:12px"><span class="lamp"></span><div><b>${v.t}</b> · score ${ciScore(ci)}/100<br><span style="font-size:.9rem">${v.d}</span></div></div>`:""}
+        <div class="block"><div class="row between" style="margin-bottom:8px"><h4 style="margin:0">14 derniers jours</h4><a href="#suivi" class="mono" style="font-size:.8rem">Voir l’évolution →</a></div>${ciStrip(14)}</div>
       </div>
       <div class="card"><div class="row between" style="margin-bottom:6px"><h3 style="margin:0">Semaine ${wIdx+1}</h3><span class="mono muted" style="font-size:.8rem">course ${w.runKm} km · sac ${w.ruckKm} km × ${String(w.ruckKg).replace(".",",")} kg</span></div><div class="week">${dayRows}</div><p class="muted" style="font-size:.8rem;margin-top:8px">Touche <b>G</b> sur un jour de garde : la semaine se réorganise. Les séances clés passent avant, le lendemain de garde devient facile.</p></div>
       <div class="card"><h3>Charge des 7 derniers jours</h3>
@@ -899,7 +1060,10 @@ function viewJour(){
   ciForm.addEventListener("submit",e=>{e.preventDefault();
     const o={};["sleep","energy","sore","stress","pain"].forEach(k=>o[k]=+document.getElementById("ci-"+k).value);
     o.hr=document.getElementById("ci-hr").value;o.hrv=document.getElementById("ci-hrv").value;o.bone=document.getElementById("ci-bone").checked;
-    S.checkins[today]=o;save();viewJour();});
+    o.sleepH=document.getElementById("ci-sleepH").value;o.note=document.getElementById("ci-note").value.trim();
+    S.checkins[cd]=o;save();viewJour();});
+  document.getElementById("ci-date").onchange=e=>{const d=e.target.value;ciDate=d&&d!==today&&d<=today?d:null;viewJour();};
+  const ct=document.getElementById("ciToday"); if(ct) ct.onclick=e=>{e.preventDefault();ciDate=null;viewJour();};
   bindGardes(viewJour);
   bindInstall();
   const lf=document.getElementById("logForm");
@@ -1433,6 +1597,7 @@ function viewSuivi(){
   const tests=[...S.tests].sort((a,b)=>a.d<b.d?-1:1);
   app.innerHTML=`<section class="view">
   <div><p class="eyebrow">Ce qui se mesure progresse</p><h2>Suivi</h2></div>
+  ${ciSection()}
   <div class="cols even">
     <div class="card"><h3>Standards visés</h3><p class="muted" style="font-size:.86rem;margin-bottom:10px">Repères de préparation pour les sélections les plus dures. Ce ne sont pas des barèmes officiels : si tu les tiens, la plupart des tests passent.</p>
       <div class="tbl-wrap"><table class="std"><thead><tr><th>Épreuve</th><th>Départ</th><th>Dernier test</th><th>Cible</th></tr></thead><tbody>${STANDARDS.map(x=>{const lt=x.tf?[...tests].reverse().find(t=>t[x.tf]):null;return `<tr><td>${x.l}</td><td class="num">${x.cur}</td><td class="num">${lt?esc(lt[x.tf]):"—"}</td><td class="num"><b>${x.target}</b></td></tr>`}).join("")}</tbody></table></div></div>
@@ -1458,6 +1623,7 @@ function viewSuivi(){
         <div class="row" style="margin-top:8px"><button class="btn ghost small" id="bkCopy" type="button">Copier la sauvegarde</button><button class="btn ghost small" id="bkLoad" type="button">Restaurer depuis le texte collé</button><span class="toast" id="bkMsg"></span></div></div>
     </div>
   </div></section>`;
+  bindCiSection(viewSuivi);
   document.getElementById("wForm").onsubmit=e=>{e.preventDefault();const kg=num(document.getElementById("w-kg").value,0);if(!kg)return;S.weights=S.weights.filter(x=>x.d!==document.getElementById("w-d").value);S.weights.push({d:document.getElementById("w-d").value,kg,waist:document.getElementById("w-waist").value});save();heroStats();viewSuivi()};
   const u=document.getElementById("wUndo");if(u)u.onclick=()=>{const last=ws[ws.length-1];S.weights=S.weights.filter(x=>x!==last&&!(x.d===last.d&&x.kg===last.kg));save();heroStats();viewSuivi()};
   document.getElementById("tForm").onsubmit=e=>{e.preventDefault();const t={d:document.getElementById("t-d").value};TEST_FIELDS.forEach(f=>t[f[0]]=document.getElementById("t-"+f[0]).value.trim());if(TEST_FIELDS.every(f=>!t[f[0]]))return;S.tests.push(t);save();viewSuivi()};
@@ -1515,6 +1681,7 @@ const VIEWS={jour:viewJour,programme:viewProgramme,force:viewForce,course:viewCo
 function route(){
   let h=(location.hash||"").replace("#","");
   if(!VIEWS[h]) h="jour";
+  if(h!=="jour") ciDate=null;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const act=document.querySelector('#tabs a[aria-current="page"]');
   if(act&&act.scrollIntoView) act.scrollIntoView({block:"nearest",inline:"nearest"});
