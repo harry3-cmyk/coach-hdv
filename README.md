@@ -6,6 +6,7 @@ Une appli web (en français) pour préparer une grosse sélection physique sur 8
 
 ## Ce qu'elle fait
 
+- **Ma semaine** : le point de la semaine (dimanche soir ou lundi matin). Bilan rapide de la semaine passée, puis chaque jour : libre, garde avec ou sans entraînement, indisponible, créneau (matin par défaut) et temps disponible. Le programme se réorganise et s'allège si besoin.
 - **Aujourd'hui** : la séance du jour (la semaine se réorganise autour des gardes de 24 h) avec son échauffement express, un check-in du matin (sommeil, énergie, courbatures, stress, douleur, FC de repos) qui donne un feu vert, orange ou rouge, et un journal (durée, km, RPE). Le ratio de charge aigu/chronique est calculé à partir du journal.
 - **Programme** : 5 phases (Fondations, Base, Construction, Spécifique, Affûtage), un cycle 3+1, des tests au départ et à la fin de chaque phase. Le volume de course monte de 10 % par semaine au maximum. Pour la marche lestée, la distance ou la charge augmente, jamais les deux la même semaine.
 - **Force** : séances A et B construites pour le matériel disponible (barre de traction, dips, banc 30/60/90°, 2 gilets de 10 kg, 2 haltères de 12,5 kg, élastiques de 30 et 45 kg), et une bibliothèque de 21 exercices avec consignes, échelle de progression et dosage par phase.

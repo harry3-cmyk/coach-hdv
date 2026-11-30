@@ -241,6 +241,9 @@ figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
 .drill:first-of-type{border-top:0}
 .drill p{font-size:.9rem}
 .drill .cnt{display:flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.85rem}
+.semrow{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.semrow select:first-child{grid-column:1/-1}
+@media (min-width:1100px){.semrow{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)}.semrow select:first-child{grid-column:auto}}
 .std td.gap{color:var(--warn)}
 .std td.ok{color:var(--good)}
 @media (prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
@@ -261,6 +264,7 @@ figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
 <nav class="tabs" aria-label="Sections">
   <div class="wrap" id="tabs">
     <a href="#jour">Aujourd’hui</a>
+    <a href="#semaine">Ma semaine</a>
     <a href="#programme">Programme</a>
     <a href="#force">Force</a>
     <a href="#course">Course &amp; marche</a>
@@ -500,7 +504,7 @@ function defaults(){
       inj:"Pas de blessure notable",time:"6 jours/semaine max, gardes de 24 h et grosses contraintes horaires",
       terrain:"Haute-Savoie, près de Megève",gear:"Rangers, sac de 40 L",life:"Sommeil 6 h 30 à 8 h 30, zéro tabac, zéro alcool",
       watch:"Garmin Forerunner 955",nav:"Pas d’expérience particulière",gym:"Pas pour l’instant, dans 2–3 mois",pool:"Pas d’accès à une piscine pour l’instant, plus tard"},
-    gardes:{},drills:{},quiz:{}
+    gardes:{},drills:{},quiz:{},weekPlans:{}
   };
 }
 function load(){
@@ -517,7 +521,7 @@ function load(){
         out.v=2;
       }
       if(out.v<3){out.profile.swim=false;if(!out.answers.pool)out.answers.pool=base.answers.pool;out.v=3;}
-      ["gardes","drills","quiz"].forEach(k=>{if(!out[k])out[k]={}});
+      ["gardes","drills","quiz","weekPlans"].forEach(k=>{if(!out[k])out[k]={}});
       return out;
     }
   }catch(e){}
@@ -635,7 +639,16 @@ function swimSession(w){
   return {kind:"swim",title:"Natation"+(ph===0?" · technique":""),min:Math.round(pl.m/30)+10,blocks:[{h:"Piscine · ≈ "+pl.m.toLocaleString("fr-FR")+" m",items:pl.items.map(n=>({n}))}],warm:null};
 }
 function sessionFor(plan,wIdx,day){
-  const w=plan.weeks[wIdx], p=S.profile;
+  const p=S.profile;
+  let w=plan.weeks[wIdx];
+  const wpA=wpFor(addDays(mondayOf(parse(p.start)),wIdx*7));
+  if(wIdx>0&&!w.deload&&!w.test){ // semaine précédente à 2 gardes ou plus : pas de hausse de volume
+    const pws=addDays(mondayOf(parse(p.start)),(wIdx-1)*7);
+    let ng=0; for(let k=0;k<7;k++) if(isGarde(addDays(pws,k))) ng++;
+    const pw=plan.weeks[wIdx-1];
+    if(ng>=2) w=Object.assign({},w,{runKm:Math.min(w.runKm,pw.runKm),ruckKm:Math.min(w.ruckKm,pw.ruckKm),ruckKg:Math.min(w.ruckKg,pw.ruckKg)});
+  }
+  if(wpA&&wpA.adj&&wpA.adj<1) w=Object.assign({},w,{runKm:Math.round(w.runKm*wpA.adj),ruckKm:Math.max(5,Math.round(w.ruckKm*wpA.adj))});
   const km=w.runKm, last=wIdx===plan.N-1;
   const five=+p.days===5, swim=p.swim===true;
   const runs=five?2:3;
@@ -695,13 +708,31 @@ function sessionFor(plan,wIdx,day){
   }
 }
 
-/* ---------- Gardes de 24 h : la semaine se réorganise ---------- */
+/* ---------- Gardes de 24 h et point de la semaine : la semaine se réorganise ---------- */
 const PRIO=[5,1,0,6,3,2]; // marche lestée, qualité, force A, sortie longue, force B, mercredi
-function isGarde(d){return !!S.gardes[iso(d)]}
+const ST_L={libre:"Libre",garde_ok:"Garde, je peux m’entraîner",garde_non:"Garde, pas d’entraînement",off:"Indisponible"};
+const SLOT_L={matin:"Matin",midi:"Midi",soir:"Soir"};
+const wpFor=d=>(S.weekPlans||{})[iso(mondayOf(d))]||null;
+function dayStatus(d){
+  const wp=wpFor(d), k=(d.getDay()+6)%7;
+  if(wp&&wp.days&&wp.days[k]&&wp.days[k].st) return wp.days[k].st;
+  return S.gardes[iso(d)]?"garde_non":"libre";
+}
+function isGarde(d){const st=dayStatus(d);return st==="garde_ok"||st==="garde_non"}
 function gardeSession(){
   return {kind:"garde",title:"Garde 24 h",min:15,blocks:[
     {h:"Si tu as un moment calme",items:[{n:"Pompes « graissage » : 4–6 séries à 50 % de ton max, étalées sur la garde, jamais à l’échec"},{n:"Préhab sans matériel : tibias contre un mur, mollets sur une marche, McGill big 3"},{n:"Orientation : relis le module de la semaine, 10 questions du quiz"}]},
     {h:"Priorité",items:[{n:"Manger à heures fixes, boire, dormir dès que tu peux, même 20 min"}]}],warm:null};
+}
+function gardeTrainSession(w){
+  const km=Math.max(4,Math.round(w.runKm*0.2)), cap=z2cap();
+  return {kind:"run",title:"Garde · footing Z2 + préhab",km,min:Math.round(km*6.3)+15,garde:true,blocks:[
+    {h:"Pendant la garde, si tu peux sortir",items:[{n:km+" km ou 30–40 min en Z2"+(cap?" (FC < "+cap+")":"")+", à proximité, interruptible à tout moment"},{n:"Pas de sortie possible : tapis ou vélo en Z2, même durée"},{n:"Rien d’intense ni de long : tu peux être appelé, et la nuit sera courte"}]},
+    {h:"Préhab · 12 min",items:PREHAB.map(id=>({n:EX[id].name,rx:EX[id].rx[w.ph],id}))},
+    {h:"Si tu as encore un moment",items:[{n:"Pompes « graissage » : 4 séries à 50 % de ton max, étalées"}]}],warm:"run"};
+}
+function offSession(){
+  return {kind:"rest",title:"Indisponible",min:0,blocks:[{h:"Pas d’entraînement prévu",items:[{n:"Si tu as 10 minutes : préhab sans matériel ou une série de pompes"}]}],warm:null};
 }
 function postGardeSession(w){
   const items=[{n:"Sieste de 20 à 90 min avant toute séance"},{n:"Check-in vert : 30–40 min de Z2 très facile, ou marche + mobilité"},{n:"Rien d’intense, rien de lourd : après une nuit blanche, le risque de blessure grimpe et la séance rapporte peu"}];
@@ -711,22 +742,40 @@ function postGardeSession(w){
 function weekSchedule(plan,wIdx){
   const base=DAYS.map((_,k)=>Object.assign({orig:k},sessionFor(plan,wIdx,k)));
   const ws=addDays(mondayOf(parse(S.profile.start)),wIdx*7);
-  const g=DAYS.map((_,k)=>isGarde(addDays(ws,k)));
-  const post=DAYS.map((_,k)=>!g[k]&&(k===0?isGarde(addDays(ws,-1)):g[k-1]));
-  base.dropped=[];
-  if(!g.some(Boolean)&&!post.some(Boolean)) return base;
-  const w=plan.weeks[wIdx], out=Array(7).fill(null), pending=[];
-  g.forEach((x,k)=>{if(x)out[k]=gardeSession()});
-  PRIO.forEach(k=>{if(!out[k]&&!post[k])out[k]=base[k];else pending.push(base[k]);});
-  const dropped=[];
-  pending.forEach(s=>{
-    if(s.kind==="rest") return;
-    let best=-1,bd=9;
-    for(let k=0;k<7;k++){if(!out[k]&&!post[k]&&Math.abs(k-s.orig)<bd){best=k;bd=Math.abs(k-s.orig);}}
-    if(best>=0) out[best]=Object.assign({},s,{moved:DAYS_L[s.orig]});
-    else dropped.push(s);
+  const wp=wpFor(ws);
+  const st=DAYS.map((_,k)=>dayStatus(addDays(ws,k)));
+  const g=st.map(x=>x==="garde_ok"||x==="garde_non"), off=st.map(x=>x==="off");
+  const post=DAYS.map((_,k)=>!g[k]&&!off[k]&&(k===0?isGarde(addDays(ws,-1)):g[k-1]));
+  const w=plan.weeks[wIdx];
+  let out, dropped=[];
+  if(!g.some(Boolean)&&!post.some(Boolean)&&!off.some(Boolean)) out=base.slice();
+  else{
+    out=Array(7).fill(null); const pending=[];
+    st.forEach((x,k)=>{if(x==="garde_ok")out[k]=gardeTrainSession(w);else if(x==="garde_non")out[k]=gardeSession();else if(x==="off")out[k]=offSession();});
+    const order=[...PRIO].sort((a,b)=>(base[b].kind==="test")-(base[a].kind==="test"));
+    order.forEach(k=>{if(!out[k]&&!post[k])out[k]=base[k];else pending.push(base[k]);});
+    const covered=st.includes("garde_ok");
+    pending.forEach(s=>{
+      if(s.kind==="rest") return;
+      let best=-1,bd=9;
+      for(let k=0;k<7;k++){if(!out[k]&&!post[k]&&Math.abs(k-s.orig)<bd){best=k;bd=Math.abs(k-s.orig);}}
+      if(best<0&&s.kind==="test"){ // un test passe devant une séance ordinaire
+        const rank=k=>{const o=out[k];if(!o||o.kind==="test"||o.kind==="garde"||o.kind==="rest"||o.garde||post[k]||st[k]!=="libre")return -1;return PRIO.indexOf(o.orig);};
+        let worst=-1,wr=-1; for(let k=0;k<7;k++){const r=rank(k);if(r>wr){wr=r;worst=k;}}
+        if(worst>=0){dropped.push(out[worst]);best=worst;}
+      }
+      if(best>=0) out[best]=Object.assign({},s,{moved:DAYS_L[s.orig]});
+      else if(!(covered&&s.orig===2)) dropped.push(s);
+    });
+    for(let k=0;k<7;k++) if(!out[k]) out[k]=post[k]?postGardeSession(w):base[4];
+  }
+  out=out.map((s,k)=>{
+    const dd=wp&&wp.days&&wp.days[k]||{};
+    const o=Object.assign({},s,{slot:dd.slot||"matin",st:st[k]});
+    const dur=+dd.dur||0;
+    if(dur&&o.min>dur+5&&!["rest","garde"].includes(o.kind)) o.short=dur;
+    return o;
   });
-  for(let k=0;k<7;k++) if(!out[k]) out[k]=post[k]?postGardeSession(w):base[4];
   out.dropped=dropped;
   return out;
 }
@@ -808,9 +857,14 @@ function sessionHTML(s,opts={}){
   const meta=[];
   if(s.min) meta.push("≈ "+s.min+" min");
   if(s.km) meta.push(s.km+" km");
+  const train=!["rest","garde"].includes(s.kind);
+  if(s.slot&&train) meta.push("créneau : "+SLOT_L[s.slot].toLowerCase());
+  const morning=s.slot==="matin"&&train?["Au réveil : un grand verre d’eau","Séance de plus de 60 min ou intense : une banane ou une tartine 30 min avant","Ajoute 2–3 min d’échauffement : le corps est plus froid et le dos plus raide le matin. Pas de flexion lourde du dos dans la première demi-heure après le lever"]:[];
+  const short=s.short?`<div class="adapt" style="margin-top:10px;font-size:.88rem"><b>Tu as ${s.short} min.</b> ${s.kind==="run"||s.kind==="ruck"?"Garde l’échauffement et réduis la distance à environ "+Math.max(3,Math.round((s.km||0)*s.short/s.min))+" km, à la même allure.":"Échauffement express, puis le bloc principal seulement. Le reste saute."}</div>`:"";
   return `<div class="session-head"><h3>${esc(s.title)}</h3><span class="chip ${s.kind==="test"?"sig":s.kind==="rest"?"":"ol"}"><i class="kind k-${s.kind}"></i>${kindLabel}</span></div>
   <div class="meta">${meta.map(m=>`<span>${m}</span>`).join("")}${s.moved?`<span class="moved">déplacée depuis ${s.moved.toLowerCase()}</span>`:""}</div>
-  ${s.warm&&!opts.noWarm?`<details class="warm"><summary>${WARM[s.warm].t}</summary><ol>${WARM[s.warm].s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""}
+  ${short}
+  ${s.warm&&!opts.noWarm?`<details class="warm"><summary>${WARM[s.warm].t}${morning.length?" · version matin":""}</summary><ol>${morning.map(x=>`<li><b>Matin :</b> ${esc(x)}</li>`).join("")}${WARM[s.warm].s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""}
   ${s.blocks.map(b=>`<div class="block"><h4>${esc(b.h)}</h4>${itemsHTML(b.items)}</div>`).join("")}`;
 }
 
@@ -855,7 +909,7 @@ function ciStrip(n=14){
   const days=ciDays(n), sz=18, gap=4, w=n*(sz+gap)-gap;
   return `<svg viewBox="0 0 ${w} ${sz+16}" role="img" aria-label="Check-ins des ${n} derniers jours" style="width:100%;max-width:${w*1.4}px;height:auto;display:block">${days.map((x,i)=>{
     const v=verdict(x.ci,x.d), today=x.d===iso(TODAY);
-    return `<rect x="${i*(sz+gap)}" y="0" width="${sz}" height="${sz}" rx="3" fill="${vColor(v&&v.c)}" ${today?'stroke="var(--ink)" stroke-width="1.5"':""}><title>${fmtDate(x.d)} · ${v?v.t:"pas de check-in"}</title></rect>${S.gardes[x.d]?`<circle cx="${i*(sz+gap)+sz/2}" cy="${sz/2}" r="2.6" fill="var(--paper)"/>`:""}${i%7===n%7?`<text x="${i*(sz+gap)+sz/2}" y="${sz+13}" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${parse(x.d).getDate()}</text>`:""}`;
+    return `<rect x="${i*(sz+gap)}" y="0" width="${sz}" height="${sz}" rx="3" fill="${vColor(v&&v.c)}" ${today?'stroke="var(--ink)" stroke-width="1.5"':""}><title>${fmtDate(x.d)} · ${v?v.t:"pas de check-in"}</title></rect>${isGarde(parse(x.d))?`<circle cx="${i*(sz+gap)+sz/2}" cy="${sz/2}" r="2.6" fill="var(--paper)"/>`:""}${i%7===n%7?`<text x="${i*(sz+gap)+sz/2}" y="${sz+13}" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${parse(x.d).getDate()}</text>`:""}`;
   }).join("")}</svg>`;
 }
 function trendChart(days,m,{h=96,w=300,showAvg=true}={}){
@@ -900,7 +954,7 @@ function ciHeatmap(days){
       const d=addDays(ws,r), di=iso(d);
       if(d>last||di<days[0].d) continue;
       const v=verdict(S.checkins[di]||null,di);
-      out+=`<rect x="${L+col*(c+g)}" y="${T+r*(c+g)}" width="${c}" height="${c}" rx="2.5" fill="${vColor(v&&v.c)}"><title>${fmtDate(di)} · ${v?v.t+" · score "+ciScore(S.checkins[di]):"pas de check-in"}${S.gardes[di]?" · garde":""}</title></rect>${S.gardes[di]?`<circle cx="${L+col*(c+g)+c/2}" cy="${T+r*(c+g)+c/2}" r="2.4" fill="var(--paper)"/>`:""}`;
+      out+=`<rect x="${L+col*(c+g)}" y="${T+r*(c+g)}" width="${c}" height="${c}" rx="2.5" fill="${vColor(v&&v.c)}"><title>${fmtDate(di)} · ${v?v.t+" · score "+ciScore(S.checkins[di]):"pas de check-in"}${isGarde(parse(di))?" · garde":""}</title></rect>${isGarde(parse(di))?`<circle cx="${L+col*(c+g)+c/2}" cy="${T+r*(c+g)+c/2}" r="2.4" fill="var(--paper)"/>`:""}`;
     }
   }
   ["L","","M","","V","","D"].forEach((l,r)=>{if(l)out+=`<text x="0" y="${T+r*(c+g)+11}" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${l}</text>`;});
@@ -959,7 +1013,7 @@ function ciSection(){
     <div class="block"><h4>Détail par critère</h4><div class="ex-grid">${CI_METRICS.slice(1).map(m=>{const a=avgOf(ciDays(7),m.k);return `<div style="min-width:0"><div class="row between"><b style="font-size:.9rem">${m.l}</b><span class="mono muted" style="font-size:.78rem">${a?"7 j : "+m.fmt(a.a):""} · ${m.better==="high"?"↑ mieux":"↓ mieux"}</span></div>${trendChart(days,m)}</div>`}).join("")}</div></div>
     <details class="warm"><summary>Historique (${hist.length} check-in${hist.length>1?"s":""})</summary>
       <div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Date</th><th>Verdict</th><th class="num">Score</th><th class="num">Sommeil</th><th class="num">Heures</th><th class="num">Énergie</th><th class="num">Courb.</th><th class="num">Stress</th><th class="num">Douleur</th><th class="num">FC</th><th>VFC</th><th>Note</th><th></th></tr></thead><tbody>
-      ${hist.map(d=>{const c=S.checkins[d],v=verdict(c,d);return `<tr><td>${fmtDate(d)}${S.gardes[d]?' <span class="chip warn">G</span>':""}</td><td><span class="chip ${v.c==="ok"?"ok":v.c}">${v.t}</span></td><td class="num">${ciScore(c)}</td><td class="num">${c.sleep}</td><td class="num">${c.sleepH?fr1(num(c.sleepH,0)):"—"}</td><td class="num">${c.energy}</td><td class="num">${c.sore}</td><td class="num">${c.stress}</td><td class="num">${c.pain}${c.bone?" · os":""}</td><td class="num">${c.hr||"—"}</td><td>${hrvL[c.hrv]||"—"}</td><td style="white-space:normal;min-width:10em">${esc(c.note||"")}</td><td><button type="button" class="btn ghost small" data-edit="${d}">Modifier</button></td></tr>`}).join("")}
+      ${hist.map(d=>{const c=S.checkins[d],v=verdict(c,d);return `<tr><td>${fmtDate(d)}${isGarde(parse(d))?' <span class="chip warn">G</span>':""}</td><td><span class="chip ${v.c==="ok"?"ok":v.c}">${v.t}</span></td><td class="num">${ciScore(c)}</td><td class="num">${c.sleep}</td><td class="num">${c.sleepH?fr1(num(c.sleepH,0)):"—"}</td><td class="num">${c.energy}</td><td class="num">${c.sore}</td><td class="num">${c.stress}</td><td class="num">${c.pain}${c.bone?" · os":""}</td><td class="num">${c.hr||"—"}</td><td>${hrvL[c.hrv]||"—"}</td><td style="white-space:normal;min-width:10em">${esc(c.note||"")}</td><td><button type="button" class="btn ghost small" data-edit="${d}">Modifier</button></td></tr>`}).join("")}
       </tbody></table></div></details>`
     :`<p class="adapt" style="margin-top:14px">Aucun check-in enregistré pour l’instant. Fais-le chaque matin dans Aujourd’hui (30 secondes) : ton score de forme, ton calendrier et tes courbes de sommeil, d’énergie, de douleur et de FC de repos apparaissent ici jour après jour.</p>`}
   </div>`;
@@ -1013,9 +1067,9 @@ function viewJour(){
   const dayRows=DAYS.map((d,k)=>{
     const ss=sched[k], di=iso(addDays(weekStart,k)), l=S.logs[di];
     const past=di<today;
-    return `<div class="day ${di===today?"today":""}"><span class="d">${d} ${parse(di).getDate()}</span><span class="t"><i class="kind k-${ss.kind}"></i>${esc(ss.title)}<small>${ss.km?ss.km+" km · ":""}${ss.min?"≈ "+ss.min+" min":""}${ss.moved?" · déplacée":""}</small></span><button type="button" class="gbtn" data-g="${di}" aria-pressed="${!!S.gardes[di]}" title="Garde de 24 h ce jour">G</button><span class="dot ${l&&l.done?"done":past&&!["rest","garde"].includes(ss.kind)?"miss":""}" title="${l&&l.done?"Fait":"À faire"}"></span></div>`;
+    return `<div class="day ${di===today?"today":""}"><span class="d">${d} ${parse(di).getDate()}</span><span class="t"><i class="kind k-${ss.kind}"></i>${esc(ss.title)}<small>${ss.km?ss.km+" km · ":""}${ss.min?"≈ "+ss.min+" min":""}${ss.moved?" · déplacée":""}</small></span><button type="button" class="gbtn" data-g="${di}" aria-pressed="${isGarde(parse(di))}" title="Garde de 24 h ce jour">G</button><span class="dot ${l&&l.done?"done":past&&!["rest","garde"].includes(ss.kind)?"miss":""}" title="${l&&l.done?"Fait":"À faire"}"></span></div>`;
   }).join("")+(sched.dropped&&sched.dropped.length?`<p class="adapt" style="margin-top:10px;font-size:.86rem">Sautée${sched.dropped.length>1?"s":""} cette semaine : ${sched.dropped.map(x=>esc(x.title)).join(", ")}. Ne la rattrape pas : on ne court pas après le plan.</p>`:"");
-  app.innerHTML=`<section class="view">${installCard()}
+  app.innerHTML=`<section class="view">${installCard()}${semReminder()}
   <div class="row between"><div><p class="eyebrow">${DAYS_L[(TODAY.getDay()+6)%7]} ${TODAY.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} · Semaine ${wIdx+1} · ${PHASES[w.ph].name}</p><h2>${loc.before?"Le programme démarre dans "+(-loc.diff)+" jour"+(-loc.diff>1?"s":""):loc.after?"Programme terminé":"Séance du jour"}</h2></div>
   <div class="row">${w.test?'<span class="chip sig">Semaine de tests</span>':""}${w.deload?'<span class="chip warn">Semaine allégée</span>':""}</div></div>
   <div class="cols">
@@ -1074,10 +1128,105 @@ function viewJour(){
 
 function bindGardes(redraw){
   document.querySelectorAll("[data-g]").forEach(b=>{
-    const h=()=>{const d=b.dataset.g;if(S.gardes[d])delete S.gardes[d];else S.gardes[d]=true;save();redraw();};
+    const h=()=>{const d=b.dataset.g, dt=parse(d), on=!isGarde(dt);
+      if(on)S.gardes[d]=true;else delete S.gardes[d];
+      const wp=wpFor(dt); if(wp&&wp.days){const k=(dt.getDay()+6)%7;wp.days[k]=Object.assign({},wp.days[k],{st:on?"garde_non":"libre"});}
+      save();redraw();};
     if(b.type==="checkbox") b.onchange=h; else b.onclick=h;
   });
 }
+/* ---------- Point de la semaine ---------- */
+let semTarget=null, semDone=false;
+function weekStats(wIdx){
+  if(wIdx<0) return null;
+  const ws=addDays(mondayOf(parse(S.profile.start)),wIdx*7), sch=weekSchedule(plan,wIdx);
+  let planned=0,done=0,km=0,load=0;
+  sch.forEach((s,k)=>{const d=iso(addDays(ws,k)),l=S.logs[d];if(!["rest","garde"].includes(s.kind)&&!s.garde)planned++;if(l&&l.done){done++;km+=num(l.km,0);load+=num(l.rpe,0)*num(l.min,0);}});
+  const days=DAYS.map((_,k)=>{const d=iso(addDays(ws,k));return {d,ci:S.checkins[d]||null}});
+  const sc=avgOf(days,"score"), red=days.filter(x=>{const v=verdict(x.ci,x.d);return v&&v.c==="bad"}).length;
+  return {ws,planned,done,km:Math.round(km*10)/10,load:Math.round(load),score:sc?Math.round(sc.a):null,red};
+}
+function semNeeded(){
+  const loc=where(); if(loc.after) return null;
+  const cur=clamp(loc.wIdx,0,plan.N-1), start=mondayOf(parse(S.profile.start));
+  if(loc.before) return wpFor(start)?null:0;
+  if(loc.day>=5&&cur+1<plan.N&&!wpFor(addDays(start,(cur+1)*7))) return cur+1;
+  if(loc.day<=1&&!wpFor(addDays(start,cur*7))) return cur;
+  return null;
+}
+function semReminder(){
+  const t=semNeeded(); if(t==null) return "";
+  return `<div class="card raised" style="border-color:var(--olive)"><div class="row between"><div><p class="eyebrow">Point de la semaine · 2 minutes</p><h3 style="margin:2px 0 0">${t>where().wIdx?"Prépare ta semaine prochaine":"Cale ta semaine"}</h3></div><a class="btn sig" href="#semaine">Faire le point</a></div>
+    <p class="muted" style="font-size:.88rem;margin-top:8px">Bilan rapide de la semaine passée, puis tes gardes, tes créneaux (le matin en priorité) et le temps que tu as chaque jour. Le programme s’adapte.</p></div>`;
+}
+function viewSemaine(){
+  const loc=where(), cur=clamp(loc.wIdx,0,plan.N-1), start=mondayOf(parse(S.profile.start));
+  if(semTarget==null){const n=semNeeded();semTarget=n!=null?n:(loc.day>=5&&cur+1<plan.N?cur+1:cur);}
+  const t=semTarget, ws=addDays(start,t*7), wp=wpFor(ws), prev=weekStats(t-1);
+  const b=(wp&&wp.bilan)||{};
+  const days=DAYS.map((_,k)=>{const d=addDays(ws,k), dd=wp&&wp.days&&wp.days[k]||{};return {d,st:dd.st||(S.gardes[iso(d)]?"garde_non":"libre"),slot:dd.slot||"matin",dur:dd.dur||""}});
+  const sel=(id,opts,val)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(v)===String(val)?"selected":""}>${l}</option>`).join("")}</select>`;
+  const durs=[["","Sans limite"],["30","30 min"],["45","45 min"],["60","1 h"],["90","1 h 30"],["120","2 h"],["180","3 h"]];
+  let result="";
+  if(wp){
+    const sch=weekSchedule(plan,t), msgs=[];
+    if(wp.adj&&wp.adj<1) msgs.push({c:"warn",t:"Volume de course et de marche lestée réduit de 15 % cette semaine"+(b.pain==="oui"?", et pas d’impact sur la zone douloureuse ("+esc(b.painWhere||"à préciser")+"). Si ça ne passe pas en 1 semaine, kiné.":" : tu as signalé une semaine trop dure ou une grosse fatigue.")});
+    if(b.feel==="facile"&&num(b.fatigue,3)<=2) msgs.push({c:"ok",t:"Semaine facile : on ne rajoute rien. La progression est déjà prévue, et c’est la régularité sur 10 mois qui paie."});
+    const ng=days.filter(x=>x.st==="garde_ok"||x.st==="garde_non").length;
+    if(ng) msgs.push({c:ng>=2?"warn":"ok",t:ng+" garde"+(ng>1?"s":"")+" cette semaine : le jour de garde reste léger, le lendemain devient récupération, et les séances clés passent en priorité."+(ng>=2?" Avec 2 gardes ou plus, la semaine suivante ne montera pas en volume.":"")});
+    if(sch.dropped.length) msgs.push({c:"warn",t:"Sautée"+(sch.dropped.length>1?"s":"")+" faute de place : "+sch.dropped.map(x=>esc(x.title)).join(", ")+". On ne rattrape pas."});
+    const sh=sch.filter(x=>x.short).length;
+    if(sh) msgs.push({c:"ok",t:sh+" séance"+(sh>1?"s":"")+" raccourcie"+(sh>1?"s":"")+" pour tenir dans ton temps dispo : le bloc principal d’abord, le reste saute."});
+    if(days.every(x=>x.slot==="matin")) msgs.push({c:"ok",t:"Tout est calé le matin : la séance est faite avant que la journée ou la garde ne la mange."});
+    result=`<div class="card raised"><div class="row between"><h3 style="margin:0">Ta semaine ${t+1}</h3><span class="toast">Enregistrée le ${fmtDate(wp.at)}</span></div>
+      <div style="display:grid;gap:8px;margin:12px 0">${msgs.map(m=>`<p class="adapt ${m.c}" style="font-size:.9rem">${m.t}</p>`).join("")}</div>
+      <div class="week">${sch.map((s,k)=>`<div class="day"><span class="d">${DAYS[k]} ${addDays(ws,k).getDate()}</span><span class="t"><i class="kind k-${s.kind}"></i>${esc(s.title)}<small>${!["rest","garde"].includes(s.kind)?SLOT_L[s.slot]+" · ":""}${s.short?s.short+" min dispo":s.min?"≈ "+s.min+" min":""}${s.km?" · "+s.km+" km":""}${s.moved?" · déplacée":""}</small></span><span></span><span></span></div>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><a class="btn" href="#jour">Voir la séance du jour</a><a class="btn ghost" href="#programme">Détail des séances</a></div></div>`;
+  }
+  app.innerHTML=`<section class="view">
+  <div><p class="eyebrow">À faire le dimanche soir ou le lundi matin</p><h2>Point de la semaine</h2></div>
+  <div class="seg" id="semT">${[[cur,"Cette semaine · S"+(cur+1)],[cur+1,"Semaine prochaine · S"+(cur+2)]].filter(x=>x[0]<plan.N).map(([v,l])=>`<button type="button" data-t="${v}" aria-pressed="${v===t}">${l}</button>`).join("")}</div>
+  ${semDone&&wp?result:""}
+  <form id="semF" class="cols">
+    <div class="stack">
+      <div class="card"><h3>1 · Bilan de la semaine ${t>0?t:"passée"}</h3>
+        ${prev?`<div class="kpis" style="margin-bottom:14px"><div class="kpi"><b>${prev.done}/${prev.planned}</b><span>séances notées</span></div><div class="kpi"><b>${String(prev.km).replace(".",",")}</b><span>km notés</span></div><div class="kpi"><b>${prev.score??"—"}</b><span>score de forme moyen</span></div><div class="kpi"><b>${prev.red}</b><span>jours rouges</span></div></div>`:`<p class="muted" style="font-size:.88rem;margin-bottom:12px">Première semaine : pas encore de bilan à faire, passe directement au planning.</p>`}
+        <div class="grid-f">
+          <label class="f" style="grid-column:1/-1"><span>Comment s’est passée la semaine ?</span>${sel("sb-feel",[["","—"],["facile","Trop facile"],["bien","Bien dosée"],["dure","Dure mais OK"],["tropdure","Trop dure"]],b.feel||"")}</label>
+          <label class="f"><span>Fatigue générale 1–5</span>${sel("sb-fat",[["","—"],[1,"1 · en forme"],[2,"2"],[3,"3"],[4,"4"],[5,"5 · épuisé"]],b.fatigue||"")}</label>
+          <label class="f"><span>Une douleur qui dure ?</span>${sel("sb-pain",[["non","Non"],["oui","Oui"]],b.pain||"non")}</label>
+          <label class="f" style="grid-column:1/-1"><span>Si oui, où ?</span><input id="sb-pw" type="text" value="${esc(b.painWhere||"")}" placeholder="Tibia gauche, genou droit…"></label>
+          <label class="f" style="grid-column:1/-1"><span>Séances sautées : pourquoi ?</span>${sel("sb-skip",[["","Aucune sautée"],["gardes","Gardes"],["fatigue","Fatigue"],["douleur","Douleur"],["horaires","Horaires, imprévus"],["motivation","Motivation"]],b.skip||"")}</label>
+          <label class="f" style="grid-column:1/-1"><span>Une remarque ?</span><input id="sb-note" type="text" value="${esc(b.note||"")}" placeholder="Ce qui a marché, ce qui a coincé"></label>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>2 · Ta semaine ${t+1}, jour par jour</h3>
+        <p class="muted" style="font-size:.88rem;margin-bottom:10px">Pour chaque jour : libre ou garde (et si tu peux t’entraîner pendant), le créneau, et le temps que tu as. Le matin est proposé par défaut.</p>
+        <div style="display:grid;gap:12px">${days.map((x,k)=>`<div style="display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)">
+          <b class="mono" style="font-size:.82rem">${DAYS_L[k]} ${x.d.getDate()} ${x.d.toLocaleDateString("fr-FR",{month:"short"})}</b>
+          <div class="semrow">${sel("sd-st-"+k,Object.entries(ST_L),x.st)}${sel("sd-sl-"+k,Object.entries(SLOT_L),x.slot)}${sel("sd-du-"+k,durs,x.dur)}</div></div>`).join("")}</div>
+        <div class="row" style="margin-top:14px"><button class="btn sig" type="submit">Valider ma semaine</button><button class="btn ghost small" type="button" id="allMorning">Tout le matin</button></div>
+      </div>
+    </div>
+  </form>
+  ${!semDone&&wp?result:""}
+  </section>`;
+  document.querySelectorAll("#semT button").forEach(x=>x.onclick=()=>{semTarget=+x.dataset.t;semDone=false;viewSemaine();});
+  document.getElementById("allMorning").onclick=()=>{for(let k=0;k<7;k++)document.getElementById("sd-sl-"+k).value="matin";};
+  document.getElementById("semF").onsubmit=e=>{e.preventDefault();
+    const v=id=>document.getElementById(id).value;
+    const bilan={feel:v("sb-feel"),fatigue:v("sb-fat"),pain:v("sb-pain"),painWhere:v("sb-pw").trim(),skip:v("sb-skip"),note:v("sb-note").trim()};
+    const dd=DAYS.map((_,k)=>({st:v("sd-st-"+k),slot:v("sd-sl-"+k),dur:v("sd-du-"+k)}));
+    let adj=1; if(bilan.feel==="tropdure"||num(bilan.fatigue,0)>=4||bilan.pain==="oui") adj=0.85;
+    if(!S.weekPlans) S.weekPlans={};
+    S.weekPlans[iso(ws)]={days:dd,bilan,adj,at:iso(TODAY)};
+    dd.forEach((x,k)=>{const d=iso(addDays(ws,k));if(x.st==="garde_ok"||x.st==="garde_non")S.gardes[d]=true;else delete S.gardes[d];});
+    save();semDone=true;viewSemaine();window.scrollTo({top:0,behavior:"smooth"});
+  };
+}
+
 /* ---------- Programme ---------- */
 function viewProgramme(){
   const loc=where();
@@ -1090,7 +1239,7 @@ function viewProgramme(){
   let acc=0;
   const cards=PHASES.map((p,i)=>{const a=acc+1;acc+=plan.lens[i];return `<div class="card ${plan.weeks[cur].ph===i?"cur":""}"><p class="eyebrow">Phase ${i} · S${a}–S${acc}</p><h3 style="margin:4px 0 6px">${p.name}</h3><p style="font-size:.9rem;margin-bottom:8px">${p.goal}</p><ul class="list" style="font-size:.86rem">${p.focus.map(f=>`<li>${f}</li>`).join("")}</ul></div>`}).join("");
   const sch=weekSchedule(plan,viewWeek);
-  const days=DAYS.map((d,k)=>{const s=sch[k], di=iso(addDays(start,viewWeek*7+k));return `<div class="card"><div class="row between"><p class="eyebrow">${DAYS_L[k]} ${fmtDate(di)}</p><label class="row" style="font-size:.8rem;gap:5px"><input type="checkbox" data-g="${di}" ${S.gardes[di]?"checked":""}> Garde</label></div>${sessionHTML(s,{noWarm:true})}</div>`}).join("")+(sch.dropped.length?`<div class="card adapt">Sautée${sch.dropped.length>1?"s":""} cette semaine à cause des gardes : ${sch.dropped.map(x=>esc(x.title)).join(", ")}.</div>`:"");
+  const days=DAYS.map((d,k)=>{const s=sch[k], di=iso(addDays(start,viewWeek*7+k));return `<div class="card"><div class="row between"><p class="eyebrow">${DAYS_L[k]} ${fmtDate(di)}</p><label class="row" style="font-size:.8rem;gap:5px"><input type="checkbox" data-g="${di}" ${isGarde(parse(di))?"checked":""}> Garde</label></div>${sessionHTML(s,{noWarm:true})}</div>`}).join("")+(sch.dropped.length?`<div class="card adapt">Sautée${sch.dropped.length>1?"s":""} cette semaine à cause des gardes : ${sch.dropped.map(x=>esc(x.title)).join(", ")}.</div>`:"");
   const rows=plan.weeks.map((x,k)=>`<tr class="${k===cur?"cur":""} ${x.deload?"dl":""}"><td class="num">${x.n}</td><td>${fmtDate(iso(addDays(start,k*7)))}</td><td>${PHASES[x.ph].name}</td><td>${x.test?'<span class="chip sig">tests</span>':x.deload?'<span class="chip warn">allégée</span>':""}</td><td class="num">${x.runKm}</td><td class="num">${x.ruckKm}</td><td class="num">${String(x.ruckKg).replace(".",",")}</td></tr>`).join("");
   app.innerHTML=`<section class="view">
     <div><p class="eyebrow">${plan.N} semaines · du ${fmtDate(iso(start))} au ${fmtDate(iso(addDays(start,plan.N*7-1)))}</p><h2>Le plan, phase par phase</h2></div>
@@ -1102,7 +1251,7 @@ function viewProgramme(){
     <div class="phasebar" role="img" aria-label="Frise des phases">${bar}</div>
     <div class="phase-list">${cards}</div>
     <div class="row between" style="margin-top:8px"><h3>Semaine ${viewWeek+1} · ${PHASES[w.ph].name}${w.deload?" · allégée":""}${w.test?" · tests":""}</h3>
-      <div class="row"><button class="btn ghost small" id="wPrev" ${viewWeek===0?"disabled":""}>← Précédente</button><button class="btn ghost small" id="wNow">Cette semaine</button><button class="btn ghost small" id="wNext" ${viewWeek===plan.N-1?"disabled":""}>Suivante →</button></div></div>
+      <div class="row"><button class="btn ghost small" id="wPrev" ${viewWeek===0?"disabled":""}>← Précédente</button><button class="btn ghost small" id="wNow">Cette semaine</button><a class="btn small" href="#semaine">Point de la semaine</a><button class="btn ghost small" id="wNext" ${viewWeek===plan.N-1?"disabled":""}>Suivante →</button></div></div>
     <p class="mono muted" style="font-size:.85rem">Course ${w.runKm} km · Marche lestée ${w.ruckKm} km × ${String(w.ruckKg).replace(".",",")} kg · Force ${STR[w.ph].label.toLowerCase()}</p>
     <div class="ex-grid">${days}</div>
     <h3 style="margin-top:8px">Toutes les semaines</h3>
@@ -1677,11 +1826,12 @@ function viewProfil(){
 }
 
 /* ---------- Routage ---------- */
-const VIEWS={jour:viewJour,programme:viewProgramme,force:viewForce,course:viewCourse,prevention:viewPrevention,orientation:viewOrientation,nutrition:viewNutrition,suivi:viewSuivi,profil:viewProfil};
+const VIEWS={jour:viewJour,semaine:viewSemaine,programme:viewProgramme,force:viewForce,course:viewCourse,prevention:viewPrevention,orientation:viewOrientation,nutrition:viewNutrition,suivi:viewSuivi,profil:viewProfil};
 function route(){
   let h=(location.hash||"").replace("#","");
   if(!VIEWS[h]) h="jour";
   if(h!=="jour") ciDate=null;
+  if(h!=="semaine"){semTarget=null;semDone=false;}
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const act=document.querySelector('#tabs a[aria-current="page"]');
   if(act&&act.scrollIntoView) act.scrollIntoView({block:"nearest",inline:"nearest"});
